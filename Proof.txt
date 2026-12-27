@@ -1,0 +1,1213 @@
+# Total nonnegativity of the Eulerian triangle
+
+**A candidate proof by Gamma integrals and piecewise analytic continuation**
+
+**Anonymous AI-assisted draft.** The argument may contain a fatal error. It has had internal adversarial checks but no external peer review or end-to-end formal verification.
+
+We consider [Brenti's Conjecture 2.12](https://www.samuelfhopkins.com/OPAC/files/proceedings/brenti.pdf#page=10). A matrix is totally nonnegative if every finite minor is nonnegative.
+
+The first layer has an explicit weight. All subsequent layers use the same Gamma kernel. The argument uses no layer-by-layer computer certificates. The last section gives instructions for checking the scalar inequalities by hand. Computer programs helped with exploration and numerical checks. No step takes the output of a program as a hypothesis.
+
+## Main result
+
+We index rows and columns starting at $0$. Let $E(m,j)$ count the permutations of $m+1$ letters with exactly $j$ descents. We set $E(0,0)=1$ and take entries outside the triangle to be zero. The recurrence is
+```math
+    E(m+1,j)=(j+1)E(m,j)+(m+2-j)E(m,j-1).
+```
+**Theorem.** For any two finite, strictly increasing sequences $`I=(i_1,\ldots,i_h),J=(j_1,\ldots,j_h)`$ of nonnegative integers of the same length, we have
+```math
+   \det E[I\mid J]\left\lbrace \begin{array}{ll}
+       \gt 0, & i_a\ge j_a\quad(1\le a\le h),\\
+       =0, & \text{otherwise}.
+   \end{array}\right.
+```
+In particular, $`D(s,n)=\det E[s..s+n-1\mid0..n-1]\gt 0`$ for all $s\ge0,\space n\ge1$.
+
+## Proof outline
+
+1. Part I groups row relations of the infinite Eulerian triangle by their rate of decay. Suppose a contiguous initial-row minor is nonpositive. Choose the first layer where this occurs and the last such position in that layer. This produces a tail with nonnegative coefficients whose alternating sum of Eulerian polynomials equals a polynomial of low degree. The coefficient of the highest allowed power in its source polynomial must be nonpositive.
+2. Part II gives a sign theorem valid in every layer. Elementary differences settle the first layer. Starting with the second layer, we use the real sign changes of a polynomial to choose the zeros of a multiplier. Two analytic functions treat the two endpoints separately. Near the cusp, local inversion gives the actual pole sum term by term. The other region uses constant-step differences. A Gamma integral gives the same positivity property on the negative bank in both regions.
+3. The Cauchy integral forces a lower bound on the mass on the positive bank. Appendices A and B establish the geometry. Appendix C estimates the contribution from the seam between the two regions. Appendix D controls the error from replacing the actual steps by constant steps. The total error is strictly smaller than the required mass. Applying the same estimate after removing the highest term gives the decay needed in Part I. A limit of products of nonnegative bidiagonal matrices then yields the result.
+
+Each appendix may reuse notation locally. $`P_m`$ is an Eulerian polynomial and $P(X)$ is a real scalar function. $`M_d`$ denotes a matrix and $M$ an integral representing mass. We write $\mathrm B$ for the beta function.
+
+## Part I. From the kernel of row relations to the Eulerian triangle
+
+We call the dimension $d$ of the kernel the layer. The corresponding integer in Part II is $p=d+1$.
+
+### 1. Nested kernels of row relations
+
+Write
+```math
+ P_m(u)=\sum_{j=0}^m E(m,j)u^j,\qquad
+       J=\mathrm{diag}((-1)^m)_{m\ge0}.
+```
+The row polynomials are monic and palindromic, and $`P_m(1)=(m+1)!`$. For $`|u|\lt 1`$ we have
+```math
+ P_m(u)=(1-u)^{m+2}\sum_{k\ge1}k^{m+1}u^{k-1}. \qquad\text{(1)}
+```
+The first three properties follow from the definition and reversal of permutations. To obtain the last identity, start with $m=0$ and apply $d/du$ to the product of $u$ and the series. This gives the stated recurrence. For $j\ge0$ we also have $E(m,j)\le(j+1)^{m+1}$. Indeed, number the increasing runs in a permutation and record the run containing each letter. Sorting the letters within each run in increasing order recovers the permutation.
+
+Fix $d\ge1$ and set
+```math
+    p=d+1,\qquad \gamma=\frac{2p+1}{2p-1},\qquad
+    D_m=\gamma^{m(m+1)/2},\qquad G_m=p^{m+1}D_m .
+```
+Let $`\mathcal K_d`$ be the space of real row vectors $c$ satisfying
+```math
+          \sum_m G_m|c_m|\lt \infty,\qquad
+                \sum_m c_m E(m,j)=0\quad(j\ge0). \qquad\text{(2)}
+```
+We then have the entire-function identity $`\sum c_mP_m(u)=0`$, with absolute convergence uniform on compact sets. Since $\gamma$ decreases strictly with $d$, the ratio of the weight $`G_m`$ at layer $d+1$ to the weight $`G_m`$ at layer $d$ is $`\exp(-c_d m^2+O_d(m))`$ for some $`c_d\gt 0`$. Thus $`\mathcal K_d\subset\mathcal K_{d+1}`$.
+
+**Lemma 1.** We have $`\dim\mathcal K_d=d`$. There exists a real matrix $U$ with rows indexed from 1 and columns from 0 such that, writing $`U_d=U[1..d,:]`$, the rows of $`U_dJ`$ form a basis of $`\mathcal K_d`$ and
+```math
+          g_d(I)=\det U_d[:,I],\qquad
+          g_d[k]=g_d([k,k+d-1])\gt 0\quad(k\text{ sufficiently large}). \qquad\text{(3)}
+```
+We list $I$ in the prescribed order, taken to be increasing unless otherwise specified. The empty determinant equals 1.
+
+**Proof.** For $m\ge0,\space n\ge d$ set
+```math
+              A_{mn}=\frac{D_n}{G_m}E(m,n-d).
+```
+For $m\ge d$ we have $`\sum_{n\ge d}|A_{mn}-{\mathbf{1}}_{n=m}|\le C_d\omega_d^m`$, where $`0\lt \omega_d\lt 1`$. For the diagonal, use palindromicity and extract the coefficient of fixed degree $d$ in (1). The sum of the absolute values of the terms other than the leading one is $`O_d((m+2)^d d^{m+1})`$ before division by $p^{m+1}$. For positive offsets $1\le h\le d$ and negative offsets $1\le h\le m-d$ we use, respectively,
+```math
+ \begin{aligned}
+ A_{m,m+h}&\le(1-h/p)^{m+1}\gamma^{h(m+1)+h(h-1)/2},\\
+ A_{m,m-h}&\le(1+h/p)^{m+1}\gamma^{-mh+h(h-1)/2}.
+ \end{aligned}
+```
+Entries at larger positive offsets vanish. The inequalities $1+1/p\lt \gamma\lt p/(p-1)$ and Bernoulli's inequality give geometric decay for each fixed $h$. For sufficiently large $h$, the bounds $\log(1+h/p)\le h\log\gamma/4$ and $h\le m$ give the summable majorant $\gamma^{-h(m+1)/4}$ for the second expression.
+
+Choose $k$ sufficiently large and put $M=k+d$. Then $`A_{\ge M}=A[M..\infty\mid M..\infty]`$ differs from the identity by less than $1/3$ in the maximum absolute row-sum norm. Right multiplication by this tail matrix is invertible on the space of absolutely summable rows. The geometric series gives an inverse whose distance from the identity is less than $1/2$ in the same norm. In particular, each diagonal entry of the inverse is strictly positive.
+
+Prescribe $`c_k,\ldots,c_{M-1}`$ arbitrarily and first use the equations in (2) with $j\ge k$. Solving the tail equation above for $`(G_m c_m)_{m\ge M}`$ suffices. Its right-hand side is determined by the $d$ prescribed coordinates and has finite support. Solve for the remaining coordinates in order $j=k-1,\ldots,0$ by back substitution, using $E(j,j)=1$. This proves the dimension assertion and the independence of any $d$ consecutive columns sufficiently far to the right.
+
+Choose the bases successively, using the nesting of the spaces. To fix the orientation, prescribe $`c_k=1`$ and $`c_{k+1}=\cdots=c_{M-1}=0`$. In row $k$ the only nonzero entry for $j\ge k$ is a single 1. The right-hand side of the tail equation therefore has only its first entry $`-D_M`$ nonzero, giving $`c_M\lt 0`$. Express column $M$ of $`U_d`$ in terms of the columns indexed by $`[k,M-1]`$. Evaluation against this row relation gives $`(-1)^d c_M`$ as the coefficient of the first column. Shifting the remaining $d-1$ columns one place to the left contributes the sign $(-1)^{d-1}$. Hence
+```math
+                   \frac{g_d[k+1]}{g_d[k]}=-c_M\gt 0.
+```
+At each layer we can choose the sign of the new row once and for all so that (3) holds. $\square$
+
+### 2. Signs forced by the first failure
+
+**Initial-row lemma.** Suppose that on an interval of columns, the minor formed by the first $r$ rows and any $r$ consecutive columns is positive for each $1\le r\le d$. Then the minor formed by the first $r$ rows and any $r$ columns in increasing order is positive as well. It suffices to consider a finite interval. Divide each column by its first entry. Discard the first row and form the matrix of all adjacent column differences, subtracting each column from its successor. Its contiguous initial-row minors are the contiguous initial-row minors of the normalized matrix of one order higher, as seen by subtracting columns from right to left and expanding along the first row. For arbitrary selected columns, perform the same subtractions from right to left. Each resulting difference is a sum of adjacent differences between two successive selected columns. The intervals of differences are nonempty, disjoint, and ordered. Multilinearity in the columns and induction on the number of rows give the result.
+
+Suppose now that $`g_d[j]\le0`$ for some pair of indices. Choose the least such $d$ and, in that layer, the greatest failing index $j$, which exists by (3). Define
+```math
+   b_m=\det U_d[:,\thinspace j+1,\ldots,j+d-1,m]\qquad(m\ge0),
+```
+where $m$ always comes **last**, without reordering the columns. The following are all the sign facts we use at this stage.
+
+* For $r\lt d$ the initial-row lemma gives strict positivity of every $`g_r(I)`$ on increasing columns.
+* We have $`g_d[k]\gt 0`$ for $k\gt j$. Applying the same lemma on $`[j+1,\infty)`$ gives $`b_m\gt 0`$ for $m\ge j+d$. This uses no assumption of positivity of $`g_d[j]`$.
+* The entries $`b_{j+1},\ldots,b_{j+d-1}`$ vanish, and $`b_j=(-1)^{d-1}g_d[j]`$ may be zero. **We make no sign assumption on $`b_i,\space i\lt j`$.**
+
+Set $K=j+1,\space N=p+K$ and take $`a_m=b_m`$ for $m\ge j+d=N-2$. Expanding along the last column gives $`((-1)^m b_m)_m\in\mathcal K_d`$, so
+```math
+ \begin{aligned}
+   R(u)&=\sum_{m\ge N-2}(-1)^m a_m P_m(u)
+              =-\sum_{m=0}^j(-1)^m b_m P_m(u),\\
+   C(v)&=\tfrac12(-1)^{p+1}vR(-v)=\sum_{k=1}^K c_kv^k,\qquad
+       c_K=\tfrac12(-1)^p b_j=\tfrac12 g_d[j]. \qquad\text{(4)}
+ \end{aligned}
+```
+Here we used that $`P_j`$ is monic. The decay condition for the kernel in (2) gives, in particular,
+$`\log a_m\le-\tfrac12(\log\gamma)m^2+O(m\log(m+2))`$.
+
+These are precisely the hypotheses of the uniform sign theorem in Part II with $p=d+1\ge2$. Its first assertion gives $`2c_K=g_d[j]\gt 0`$, a contradiction.
+
+Thus $`g_d[j]\gt 0`$ for every layer and starting index. Another application of the initial-row lemma shows that **all** $`g_d(I)`$ are strictly positive on increasing columns.
+
+### 3. Approximating the Eulerian triangle by means of positive initial-row minors
+
+We use no unproved sign condition on the minors of $E$. We construct unit lower triangular band matrices $`M_d`$ with column $k$ supported on $`[k,k+d]`$ and satisfying $`U_d J M_d=0`$. Set $`M_0=I`$. Given $`M_{d-1}`$, put
+```math
+       w_k=\frac{g_d[k]}{g_{d-1}[k+1]}\gt 0 .
+```
+Replace the first column of $`U_d[:,k..k+d-1]`$ by the linear combination of its columns with coefficients $`(-1)^k J M_{d-1}[:,k]`$. The first coefficient is 1, so the determinant is unchanged, and the top $d-1$ entries of the new column vanish. Expansion along the first column gives
+```math
+       (U_d J M_{d-1})_{d,k}=(-1)^{d-1+k}w_k .
+```
+We may therefore take
+```math
+      M_d=M_{d-1}B_d,\qquad (B_d)_{k,k}=1,\quad
+            (B_d)_{k+1,k}=w_k/w_{k+1}, \qquad\text{(5)}
+```
+All other entries of $`B_d`$ vanish. A lower bidiagonal matrix with nonnegative entries is totally nonnegative because the only possible nonzero term in a minor corresponds to the order-preserving matching. The finite Cauchy-Binet formula on each leading square block now gives total nonnegativity of $`M_d`$.
+
+Fix $j\ge0$ and, for the pair $d,j$, construct $`b_m,a_m,R,C`$ as in (4). We now have $`b_j\ne0,\space c_K\gt 0`$. Using $`b_{j+1}=\cdots=b_{j+d-1}=0`$, the bandwidth of $`M_d`$, and $`U_d J M_d=0`$, we obtain the **finite row identity**
+```math
+       (M_d^{-1})_{j,i}=(-1)^{j+i} b_i/b_j \qquad (0\le i\le j).
+ \qquad\text{(6)}
+```
+Indeed, when we multiply the right-hand row vector by column $k\lt j$, the support of the column beyond $j$ extends at most to $k+d\le j+d-1$. Completing the row by its tail leaves the inner product unchanged, so it vanishes. Multiplication by column $j$ gives 1. No operator norm estimate on the infinite inverse is needed.
+
+The second assertion of the theorem in Part II also gives, for each fixed $K=j+1$ and fixed $`0\lt R_0\lt K`$,
+```math
+      \frac{1}{c_K}\sum_{m\ge j+d}a_m R_0^{m+1}\longrightarrow0
+                                                     \quad(d\to\infty).
+```
+For $k\lt j$ take $`R_0=k+1`$. By (6), (2), and the power bound for the Eulerian numbers, we obtain
+```math
+ \left|(M_d^{-1}E)_{j,k}\right|
+    =\left|\sum_{m\ge j+d}(-1)^{m+j}a_m E(m,k)/b_j\right|
+    \le \frac{\sum_{m\ge j+d}a_m(k+1)^{m+1}}{2c_K}
+      \longrightarrow0 . \qquad\text{(7)}
+```
+The diagonal entries are identically 1 and the entries above the diagonal vanish. For $j=0$ only the diagonal entry remains. Thus $`M_d^{-1}E\to I`$ on every fixed leading square block. Inverting on that finite block alone gives $`M_d\to E`$. Total nonnegativity is preserved under entrywise limits, so all finite minors of $E$ are nonnegative.
+
+### 4. Characterization of the strictly positive minors
+
+To pass strict positivity to the limit, use the product structure in (5). Let $`I=(i_1\lt \cdots\lt i_h),\space J'=(j_1\lt \cdots\lt j_h)`$. If $`i_a\lt j_a`$ for some index, then the first $a$ selected rows have nonzero entries in at most $a-1$ selected columns, so the determinant vanishes. Suppose $`i_a\ge j_a`$ for all indices and set $`H=\sum_a(i_a-j_a)`$. In the Cauchy-Binet expansion of $`M_H`$, proceed from the rightmost factor to the left. Move the largest index $`j_h`$ down one row per layer until it reaches $`i_h`$, keeping the other indices fixed. Repeat in the order $a=h-1,\ldots,1$. No two indices coincide at any step, and the corresponding bidiagonal minors are strictly positive. For $H=0$ use the identity matrix. Hence $`\det M_H[I,J']\gt 0`$. Each subsequent multiplication on the right contributes a principal minor of 1 on $J'$, with all other contributions nonnegative, so this minor cannot decrease. By the convergence in (7),
+```math
+       \boxed{\quad \det E[I,J']\gt 0\quad\Longleftrightarrow\quad
+                                 i_a\ge j_a\quad(1\le a\le h).\quad}
+```
+In particular, all the determinants $D(s,n)$ in the statement are strictly positive. Every admissible minor has a strictly positive lower bound already at a finite stage, and that lower bound persists. $\square$
+
+## Part II. Weighted integrals and the leading coefficient of the source term
+
+### 1. A uniform sign theorem and the base case
+
+Write $`P_m(u)=\sum_j E(m,j)u^j`$. Choose two integers and define the remaining parameters by
+```math
+ p\ge2,\qquad K\ge1,\qquad N=p+K,\qquad \gamma=(2p+1)/(2p-1).
+```
+Suppose that $`a_m\ge0`$ for $m\ge N-2$, with at least one strictly positive term. With the convention $\log0=-\infty$, assume that
+```math
+ \log a_m\le -\tfrac12(\log\gamma)m^2+O(m\log(m+2)).
+```
+Suppose also that the entire function $R$ defined below is a polynomial of degree at most $K-1$, possibly the zero polynomial. We use the following notation.
+```math
+ \begin{aligned}
+  R(u)&=\sum_{m\ge N-2}(-1)^m a_m P_m(u),&
+  C(v)&=\tfrac12(-1)^{p+1}v R(-v)=\sum_{k=1}^K c_k v^k,\\
+  F(u)&=\sum_{m\ge N-2}a_m u^{m+1},&
+  G(u)&=\sum_{m\ge N-2}a_m(m+1)!\thinspace u^{m+2}.
+ \end{aligned}
+```
+
+**Theorem.** Under these hypotheses, the following statements hold.
+
+1. $`c_K\gt 0`$. In particular, $R$ has degree exactly $K-1$.
+2. Fix $K$ and $`0\lt R_0\lt K`$. As $p\to\infty$, we have $`F(R_0)/c_K\to0`$ uniformly over all such families of kernels. More precisely, the ratio is $`O_{K,R_0}(p^{4K+1}(R_0/K)^p)`$, with a threshold that may depend on $`K,R_0`$.
+
+In the second assertion the kernel itself may vary with $p$. The constant in the growth bound is used only to establish convergence for each individual function. The final estimate is independent of this constant.
+
+**Base case of the first assertion**
+
+For $p=2$, put $q=33/20,\space c=3/2$. Starting with $`w_0=1`$, define the weights by
+```math
+ r_k=w_k/w_{k-1}=c(q^k-1)\quad(k\ge1).
+```
+For $m\ge2$, write
+```math
+ A_m=(2^{m+1}-m-2-r_m)r_{m-1}
+       -\left(3^{m+1}-(m+2)2^{m+1}+\binom{m+2}{2}\right).
+```
+By the generating function for the Eulerian rows, this expression equals $`(E(m,1)-r_m)r_{m-1}-E(m,2)`$. We show that $`A_m\gt 0`$.
+
+Set $`\Delta f_m=f_{m+1}-q f_m`$. Then $`A_m=\sum_{k=0}^{m-2}\binom{m-2}k q^{m-2-k}\Delta^k A_2`$. Direct substitution gives $`A_2\gt .38,\space \Delta A_2\gt 3.25,\space \Delta^2 A_2\gt 8.02`$. For $k\ge3$, use the expansion
+```math
+ A_m=\frac{2c}{q}(2q)^m-3\cdot 3^m-\frac{c^2}{q}(q^2)^m
+ +(2m+1)2^m+\left(c^2-\frac cq(m+1/2)\right)q^m
+ -\frac12m^2-\frac14.
+```
+At each such order, the difference of $(2m+1)2^m$ is positive and that of the next term vanishes. Writing $h=q-1$, we obtain
+```math
+ \Delta^k A_2\ge8cq\thinspace q^k-27(3-q)^k-c^2q^3(qh)^k
+ -\tfrac94 h^k-\tfrac52 k h^{k-1}
+ -\tfrac12 k(k-1)h^{k-2}.
+```
+The right-hand side exceeds 4 at $k=3$. After division by $q^k$, it increases with the order of the difference since $2h/q\lt 1$. Thus $`A_m\gt 0`$ throughout.
+
+We deduce that $`E(m,k-1)\lt r_k E(m,k)`$ for $1\le k\le m-1$. The rightmost case follows from palindromicity and $`A_m\gt 0`$. For the other columns, use induction and the Eulerian recurrence. To compare the second terms in passing from $m$ to $m+1$, it suffices to use $`(m+3-k)/(m+2-k)\le4/3\lt q\lt r_k/r_{k-1}`$. For $k=1$, the second term vanishes. More explicitly, $kE(m,k-1)$ is bounded above by $`r_k(k+1)E(m,k)`$, and $(m+3-k)E(m,k-2)$ by $`r_k(m+2-k)E(m,k-1)`$. Thus the absolute values decrease as we move left from $k=m-1$, so for every $0\le j\le m-1$ we have
+```math
+ \sum_{k=j}^m(-1)^{m-k-1} E(m,k)w_k\ge A_m w_{m-2}\gt 0\qquad(m\ge2).
+```
+For $m=1$, use $`r_1=39/40\lt 1`$ directly. Now fix $j=K-1$. In this case $N-2=j+1$. Since $`[u^k]R=0`$ for $k\gt j$ and $`2c_K=(-1)^{j+1}[u^j]R`$, we may add all the higher coefficients with alternating signs to the same identity, obtaining
+```math
+ 2c_Kw_j=\sum_{k\ge j}(-1)^{k+1}w_k[u^k]R=\sum_{m\ge j+1}a_m\sum_{k=j}^m(-1)^{m-k-1} E(m,k)w_k\gt 0,
+```
+Absolute convergence justifies the interchange of sums. Indeed, $`\max_{k\le m}w_k\le c^mq^{m(m+1)/2}`$ and the row sum is $(m+1)!$, so the contribution of row $m$ to the sum of absolute values is at most
+```math
+ a_m (m+1)!\thinspace  c^m q^{m(m+1)/2}
+ \le \exp\left(-\tfrac12\log(100/99)m^2+O(m\log(m+2))\right),
+```
+where $q/\gamma=(33/20)/(5/3)=99/100$.
+
+This proves the first assertion for $p=2$. Throughout Sections 2-6 and the error estimates in the appendices we assume $p\ge3$ and treat all these cases together.
+
+### 2. The exterior domain, the angle estimate, and the two endpoints
+
+For real $X$, consider the following curve in the open upper half-plane.
+```math
+  P(X)=(1+e^{-X})^{-1},\quad z(X)=P(X)(X+i\pi).
+```
+Here the unsubscripted $P$ denotes a real scalar function, and the boundary parametrization $z(X)$ is also denoted by $w(X)$. As $X$ runs from $-\infty$ to $+\infty$, the modulus increases strictly and the argument decreases strictly. Monotonicity of the modulus is precisely the inequality $T\gt 0$ in Appendix A, which follows from explicit real-variable formulas alone. On the Riemann sphere, this arc and the negative real axis bound a Jordan domain containing all points of height $\gt \pi$. Denote it by $\mathcal D$. By the Riemann mapping theorem and the boundary extension theorem for Jordan domains, choose
+```math
+  Z:\mathcal D\longrightarrow\mathbb H,\qquad Z(0)=0,\quad
+  Z(\infty)=\infty,\qquad\Phi=-1/Z,\quad H=\log\Phi .
+```
+The map $Z$ is negative on the negative real axis and positive along the curve. Both open banks are regular analytic arcs, so the map extends locally across each by reflection and has nonzero derivative there. The imaginary part of $H$ lies in $(0,\pi)$.
+Write $\zeta=-\log(-w)=\xi+i y$, so that $y=\pi-\arg w$. In these coordinates $H$ maps the region
+```math
+    0\lt y\lt Y(\xi),\qquad Y(\xi(x))=\arg(x+i\pi),\quad
+     \xi(x)=\log(1+e^x)-\tfrac12\log(x^2+\pi^2)
+```
+onto a horizontal strip. Denote its real and imaginary parts by $V,v$, respectively. On the lower bank $y=0$ we have $v=0$, and on the upper bank $y=Y$ we have $v=\pi$. Write
+```math
+   A(\xi)=V(\xi,0),\qquad B(x)=V(\xi(x),Y(\xi(x))).
+```
+Both functions are strictly increasing, with strictly positive derivatives.
+
+**An angle estimate independent of endpoint derivative asymptotics.** The function $Y$ is decreasing. In the part of the strip that remains after reducing its height by $h$, consider $v(\xi,y+h)-v(\xi,y)$. Wherever translation by $h$ to the right stays in the strip, consider $v(\xi+h,y)-v(\xi,y)$. Here $h\gt 0$. Both differences are bounded, and each is nonnegative on the boundary of its domain. Hence $`v_y,v_\xi\ge0`$. Both derivatives are strictly positive in the interior by the strong minimum principle for harmonic functions, since $v$ can neither be constant nor depend on $y$ alone. To justify comparison for bounded harmonic functions on the unbounded strip, on each vertical cross section $\xi=\pm R$ add a sufficiently large multiple of $\cos((y-\pi/2)/3)\exp((\pm\xi-R)/3)$, then let $R\to\infty$.
+
+Thus $`\theta=\arg H_\zeta=\arg(v_y+i v_\xi)`$ is a bounded harmonic function taking values in $(0,\pi/2)$. It vanishes on the lower bank and equals $\arctan(-Y')$ on the upper bank. With $X=-x$, write $\alpha(X)=\pi/2+\arctan(X/\pi)=Y$. The angle on the upper bank is exactly the difference on the left in
+```math
+        \alpha(X+1+e^X)-\alpha(X)\le0.37\alpha(X).
+```
+
+This expression for the angle follows from the fact that $H'(z(X))z'(X)$ is negative real and $dw/d\zeta=-w$. One can also compute the difference directly using $Y'=-\pi/T$. For the scalar inequality, see Appendix A, Section 1. The maximum principle now gives
+
+```math
+                       0\le\theta\le0.37y. \qquad\text{(1)}
+```
+
+We can check the path used in the angle comparison directly in the $\zeta$-plane. Starting at the upper bank, follow the path downward given by
+$\xi(y)=\xi(Y)+(\log\cos(\beta Y)-\log\cos(\beta y))/\beta$, where $\beta=0.37$. As $\xi$ decreases, $Y(\xi)$ increases, so the path stays in the domain. Along this path,
+$`dV/dy=v_y\tan(\beta y)-v_\xi\ge0`$. This proves $B(x)\ge A(\xi(x)+\log\cos(\beta Y)/\beta)$.
+
+**Normalization.** As $\xi\to-\infty$, we have $X=-x\to+\infty$. Hence $\pi-Y=O(e^\xi)$, and on the upper bank $\theta\le\pi/T=O(e^\xi)$. Compare $v-y$ and $\theta$ with the positive harmonic function $C e^{\xi/2}\cos((y-\pi/2)/2)$. Increase $C$ on a fixed right cross section and treat the left end as before to obtain
+```math
+             |v-y|+\theta=O(e^{\xi/2})
+```
+uniformly up to both banks. Reflect $v-y$ oddly across the lower bank. Interior estimates for harmonic functions on disks of fixed radius give $A'(\xi)-1=O(e^{\xi/2})$. Adjust the positive scale factor of $Z$ so that $A(\xi)=\xi+O(e^{\xi/2})$. Integrating $`0\le -V_y=v_\xi=v_y\tan\theta`$ along vertical lines gives $V-A=O(e^{\xi/2})$. Consequently,
+```math
+                 Z(w)=w(1+O(|w|^{-1/2}))\qquad(|w|\to\infty). \qquad\text{(2)}
+```
+This is the only endpoint estimate needed for the representation of the inverse map in Appendix B.
+
+As $\xi\to+\infty$, we have $x\sim\xi$ and $\pi/Y(\xi)\sim \xi$. Given $0\lt \epsilon\lt 1$, consider a half-strip sufficiently far to the right. The harmonic functions
+```math
+ ((1-\epsilon)\xi-C)y,\qquad ((1+\epsilon)\xi+C)y
+```
+give lower and upper bounds for $v$, respectively. The comparisons on both banks are immediate. On the fixed left cross section, it suffices to take $C$ large enough because $v/y$ has a finite limit at the lower bank. Both comparison functions are bounded in this half-strip, so the same barriers on vertical cross sections apply. Comparing the normal derivatives at the lower bank gives $`A'(\xi)=v_y(\xi,0)\sim\xi`$. Integrating $`0\le -V_y\le v_y\tan(.37Y)`$ along vertical lines then gives $V=A+O(Y)$ uniformly up to both banks. Thus
+```math
+                  V\sim\xi^2/2,\qquad B(x)\sim x^2/2. \qquad\text{(3)}
+```
+
+### 3. Positive mass in the half-plane
+
+Choose any real polynomial of the form
+```math
+    \Pi(t)=\prod_{\nu=1}^J\frac{\rho_\nu-t}{1+\rho_\nu},
+        \qquad \rho_\nu\ge0,\qquad 0\le J\le K-1.
+```
+
+Repeated roots and the empty product are allowed. Write $`G(u)=\sum_{n\ge N}G_nu^n`$, where $`G_n=(n-1)!a_{n-2}\ge0`$. Let $W=Z^{-1}$ and define
+```math
+ h(t)=(-t)^p\Pi(t)G(-1/w),\qquad t=Z(w).
+```
+On the negative bank we have $h(-r)\gt 0$. In the local analysis below, $R$ denotes a radius and $z$ the complex variable obtained by inversion. These symbols are distinct from the polynomial $R(u)$ and the boundary parametrization $z(X)$.
+
+Set $a=\pi/2$ and write $w=-R e^{-iy}$, so that $y=\pi-\arg w$ and $\xi=-\log R$. Divide the upper half of the $t$-plane into an inner and an outer region by the arc $`\Gamma=Z(\lbrace |w|=a\rbrace \cap\mathcal D)`$, where $t=Z(w)$. Its endpoints are $`-r_0=Z(-a)`$ and $`t_0=Z(ia)`$. The arc has real parameter $`y\in[0,a]`$. Along it, $`|t|`$ increases strictly with $y$, so $`|t|\le t_0`$. Indeed, $`d\log|t|/dy=v_\xi\gt 0`$ on the open arc. At $y=0$ the derivative vanishes because $v(\xi,0)=0$ identically. Strict monotonicity on the closed arc follows by continuity.
+
+**Local inversion**
+
+Since the modulus of the boundary curve increases strictly, for $R\le a$ we have $0\le y\le a$ throughout the closed inner region. Away from $w=0$, there is an analytic branch satisfying
+```math
+ z+w=w e^z,\qquad \Im z\lt 0 ,
+```
+whose value on the positive bank $w=(-x+i\pi)/(1+e^x),\space x\ge0$ is exactly $z=x-i\pi$.
+
+To see this, write $q=z+w$ and solve
+```math
+ q-\log q=w-\log w,\qquad
+ b=\pi-y-R\sin y\ge0,\qquad q=(b+\theta)(\cot\theta-i),\quad 0\lt \theta\lt \pi.
+```
+For the logarithm of $w$, take the argument from the upper half-plane. For $q$, take the argument $-\theta$. Equating real parts gives
+```math
+ F_b(\theta):=(b+\theta)\cot\theta-\log\frac{b+\theta}{\sin\theta}
+ =-R\cos y-\log R .
+```
+The derivative is
+```math
+ F_b'=-\frac{((b+\theta)\cot\theta-1)^2}{b+\theta}-(b+\theta)\lt 0 .
+```
+For $b\gt 0$ the limits at the two ends are positive and negative infinity, respectively. The case $b=0$ occurs only at $R=y=a$. The limit at zero is then 1, which also exceeds the required real part. Thus the logarithmic equation has a unique solution on the chosen branches. Since $q\ne1$, the solution is analytic, and $-\Im z=\pi-y+\theta$. On the positive bank we can substitute $q=-e^x w$ directly. Its argument is $-y$, so $\log q-\log w=x-i\pi=q-w$. Near zero we have $`|q|=O(1+|\log R|)`$, since $`|\Im q|\le2\pi`$, $`|q|\ge b\ge1`$ for sufficiently small $R$, and $`\Re q=-R\cos y-\log R+\log|q|`$.
+
+Define
+```math
+ V_n(s)=\sum_{\ell\ge0}\left(\frac{s}{s-2\pi i\ell}\right)^n,\qquad
+ f(t)=(-t)^p\Pi(t)\sum_{n\ge p+K}G_n(-1/w)^n V_n(s),\quad s=\left\lbrace \begin{array}{ll}
+ z(w),&R\lt a,\\
+ -w,&R\gt a.\end{array}\right.
+```
+We retain both traces along the seam. For values on the real axis, take either trace at the negative endpoint and the inner trace at the positive endpoint $`t_0`$, with $`\mathcal E(t_0)=0`$. This sum allows different choices of $s$ in the two regions while ensuring that each nonzero monomial contribution has positive real part on the negative bank. Indeed, for $\Im s\lt 0$, consider the density $u^{n-1}e^{-u}/(n-1)!$ of a random variable $U\sim\mathrm{Gamma}(n,1)$. Then $`V_n(s)=\mathbb E[(1-e^{2\pi i U/s})^{-1}]`$, so $`\Re V_n(s)\gt 1/2`$. The interchange of summation and integration follows from $`|e^{2\pi i U/s}|=e^{-2\pi U|\Im s|/|s|^2}`$ and $n\ge2$. On the real axis the weak inequality holds by continuity. In fact, for $\ell\ge1$ the sum of squares in the following estimate gives a uniform bound on every compact set. The estimate
+```math
+ |V_n(s)|\le 1+\sum_{\ell\ge1}\frac{|s|^2}{|s|^2+4\pi^2\ell^2}\le1+|s|/4
+```
+follows directly by comparison with the integral of a decreasing function. The expectation formula uses $`\mathbb E\thinspace e^{2\pi i\ell U/s}=(1-2\pi i\ell/s)^{-n}`$ and the inequality $\Re(1-\zeta)^{-1}\gt 1/2$ in the unit disk. Since $G$ is entire, the series converges normally on compact subsets of each region, including the open banks and the corresponding side of the seam. On the negative bank,
+```math
+ \Re f(-r)\ge h(-r)/2\gt 0 .
+```
+In the outer region, $s=-w$ gives $`f_{\mathrm{out}}(t)=(-t)^p\Pi(t)\sum_{\ell\ge0}G(-1/(w+2\pi i\ell))`$.
+
+* As $t\to0$, Gaussian decay gives $\log^+ G(e^\xi)\le \xi^2/(2\log\gamma)+o(\xi^2)$. To see this, slightly decrease the coefficient $\log\gamma$ to absorb $O(m\log(m+2))$ and the factorial, complete the square, and then let the coefficient tend back to its original value. Since $`\log\gamma=2\thinspace \mathrm{arctanh}(1/(2p))\gt 1/p`$ and $`|t|=e^{-V}`$, it follows from (3) that $`f,h=O(|t|^\epsilon)`$ for some $\epsilon\gt 0$. The strict gap between the quadratic exponents absorbs the additional factor $`|V_n(z)|=O(1+|\log R|)`$.
+* As $t\to\infty$, we have $`h=O(1/|t|)`$ and
+```math
+f(t)=iL_\infty+O(|t|^{-1/2}),\qquad\text{(4)}
+```
+where
+```math
+ L_\infty=\dfrac{a_{N-2}(N-1)!}{2\pi(N-1)}
+                \prod_\nu(1+\rho_\nu)^{-1}
+ \quad\text{if }p+J=N-1,\qquad L_\infty=0\quad\text{if }p+J\lt N-1.
+```
+
+Indeed,
+```math
+ \sum_{\ell\ge0}(w+2\pi i\ell)^{-N}
+    =\frac{w^{1-N}}{2\pi i(N-1)}+O(|w|^{-N}).
+```
+Replace the series by the integral from zero to infinity. The integral of the absolute value of the first derivative bounds the error, and $`|w+2\pi i s|^2\ge|w|^2+4\pi^2s^2`$ gives the required estimate. The higher-order terms of $G$ also contribute $`O(|w|^{-N})`$ in total. At the critical degree $p+J=N-1$, the sign $(-1)^{p+J+N}=-1$ combines with $1/i$ to give $i$. Applying (2) now proves the formula, including the case $`a_{N-2}=0`$.
+
+**Mass and the interior formula**
+
+Write
+```math
+ L=\int_{\mathbb R}|\Re f(t)|\frac{dt}{|t|},\quad
+ J_{\ast}=\int_\Gamma |f_{\mathrm{in}}-f_{\mathrm{out}}|\thinspace \frac{|dt|}{|t|},
+ \quad M=L+J_{\ast},\quad H_{\ast}=\int_0^\infty h(-r)\thinspace \frac{dr}{r},\quad
+ P_{\ast}=\int_0^\infty(\Re f(t))_+\thinspace \frac{dt}{t}.
+```
+Apply Cauchy's theorem to $f(\zeta)/\zeta$ on a truncated contour in each region and take real parts. The contribution of the small inner arc tends to zero, and that of the large outer arc tends to $`-\pi L_\infty`$. The real axis contributes $`2P_{\ast}-L`$, and the integrals of the two traces along the seam differ by at most $`J_{\ast}`$ in absolute value. With the same positive weight as in the total mass integral, let $`B_-`$ be the integral of the real part over the negative bank and $`A_+`$ the integral of its absolute value over the positive bank. Then
+```math
+ 2P_{\ast}-L=\pi L_\infty+\epsilon,\quad |\epsilon|\le J_{\ast},
+ \qquad B_-\le A_++J_{\ast} .
+```
+It follows that $`H_{\ast}\le 2B_-\le M`$. Also, $`L\le2P_{\ast}+J_{\ast}`$, so
+```math
+                 0\lt M\le2(P_{\ast}+J_{\ast}). \qquad\text{(5)}
+```
+
+Integrate $f(\zeta)/(\zeta(\zeta-u))$ over the contours of the two regions in the upper half-plane and add the corresponding reflected integrals in the lower half-plane, using the reflected function $\overline{f(\bar\zeta)}$. The contributions of the small and large circular arcs in both half-annuli tend to zero. For $u$ in the outer region of the upper half-plane, the only residue comes from $u$. The real-axis segments have the same orientation, so
+```math
+ \frac{f_{\mathrm{out}}(u)}u=\frac1{\pi i}\int_{\mathbb R}
+       \frac{\Re f(t)}{t(t-u)}\thinspace dt+\mathcal J(u). \qquad\text{(6)}
+```
+Here $\mathcal J$ is the sum of the two oriented seam integrals. On each arc the integrand is the difference of the two traces times $`d\zeta/(2\pi i\thinspace \zeta(\zeta-u))`$, with the reflected traces on the lower arc. Thus, if $`d_\pm`$ are the distances from $u$ to the upper and lower arcs, respectively, then for $j=0,1$ we have
+```math
+ |\mathcal J^{(j)}(u)|\le\frac{J_{\ast}}{2\pi}
+             (d_+^{-1-j}+d_-^{-1-j}) .
+```
+To obtain the same orientation on the real axis, orient the upper half-plane contours positively and the lower half-plane contours negatively. Both seams stay away from the origin. Each branch is bounded at the endpoints, so small circular detours contribute no additional residues.
+
+### 4. The pole identity and constant-step differences
+
+For every integer $n\ge2$ and every
+$z\notin2\pi i\mathbb Z$, we have
+```math
+  (n-1)!\sum_{\ell\in\mathbb Z}(z+2\pi i\ell)^{-n}
+      =\frac{e^{-z}P_{n-2}(e^{-z})}{(1-e^{-z})^n}. \qquad\text{(7)}
+```
+First suppose $\Re z\gt 0$. Periodize $`s\mapsto {\mathbf{1}}_{s\ge0}s^{n-1}e^{-zs}`$ with period 1 and evaluate its Fourier series at zero. The coefficients are $(n-1)!/(z+2\pi i\ell)^n$ and are absolutely summable. The right-hand side follows from (1) of Part I. Analytic continuation gives the general identity.
+
+At $w=z(-x)$, with $t=Z(w)=e^{-B(x)}\gt 0$, the actual poles are
+```math
+ w_\ell=(-x+(2\ell+1)i\pi)/(1+e^x),\qquad \ell\in\mathbb Z .
+```
+Set $z=-x+i\pi$ in (7). Since $e^{-z}=-e^x$, the scaling in $`w_\ell`$ cancels the denominator exactly. Pairing conjugate terms gives
+```math
+  2\Re\sum_{\ell\ge0}G(-1/w_\ell)=-e^x R(-e^x).
+```
+
+In the boundary notation $w=z(-x)$, the symbol $z(X)$ denotes the curve parametrization. For fixed $x$ the sum of the absolute values is finite, since $G$ is entire and the terms at distant poles are $`O_x(|w_\ell|^{-N})`$. Put
+```math
+                  S(x)=\Pi(t)t^p C(e^x).
+```
+
+For $x\gt 0$ we have $`|w|\lt \pi/2`$, and the value $z=x-i\pi$ used in the inner region satisfies
+```math
+ w(1-2\pi i\ell/z)=(-x+(2\ell+1)i\pi)/(1+e^x)=w_\ell .
+```
+Hence $\Re f(t)=S(x)$ holds exactly. For $X=-x\gt 0$ the constant-step sum in the outer region and the sum over the actual poles have the same first term. Put
+```math
+ \mathcal F(y)=(-t)^p\Pi(t)\sum_{k\ge0}G\!\left(\frac{-1}{w+iy+2\pi i k}\right).
+```
+Since only the first term survives in $\mathcal F(y)-\mathcal F(y+2\pi)$, shifting indices gives
+```math
+ \Re f(t)=S(x)+\mathcal E(t),\quad
+ \mathcal E(t)=\Re\sum_{\ell\ge1}
+ [\mathcal F(2\pi(\ell-1)P+2\pi)-\mathcal F(2\pi\ell P)]. \qquad\text{(8)}
+```
+More explicitly, split $\mathcal F(0)$ into its first term and $\mathcal F(2\pi)$, then successively subtract $\mathcal F(2\pi\ell P)-\mathcal F(2\pi\ell P+2\pi)$ to obtain (8). Here $P=P(X)$, and for $x\gt 0$ we set $\mathcal E=0$. Absolute convergence follows from $n\ge N\ge4$. In every pair the separation is $2\pi(1-P)$, independent of $\ell$. Thus the estimate for the far tail requires no coefficients that grow with the index.
+
+### 5. Uniform error bounds and the sign of the leading coefficient
+
+The four error integrals below are taken over $X\gt 0$ with respect to $dt/t$. We bound the first pair and the remaining pairs separately by taking absolute values. These estimates and the seam estimate hold for every $\Pi$ in Section 3, independently of the sign of $C$.
+
+|Quantity|Upper bound|Proof|
+|---|---:|---|
+|Seam integral $`J_{\ast}`$|$`.127H_{\ast}`$|Appendix C|
+|First pair, $t\le3$|$`.148H_{\ast}`$|Appendix D, Section 1|
+|Remaining pairs, $t\le12$|$`.060H_{\ast}`$|Appendix D, Section 2|
+|First pair, $3\le t\le12$|$.145M$|Appendix D, Section 3|
+|All shifts, $t\ge12$|$.006M$|Appendix D, Section 4|
+
+Consequently,
+```math
+ J_{\ast}+\int_0^\infty|\mathcal E(t)|\thinspace \frac{dt}t
+ \lt .486M. \qquad\text{(9)}
+```
+
+Suppose $`c_K\le0`$. If $C=0$, take $\Pi=1$. Otherwise, denote the points at which $C(e^x)$ changes sign on the real axis by $`x_i`$. For each distinct point take one root $`\rho_i=e^{-B(x_i)}`$. If $C(e^x)$ is eventually positive at the right end, add a root at zero. There are at most $\deg C-1$ sign changes since $C(0)=0$. When the root at zero is needed, we must have $`c_K=0`$ and $\deg C\le K-1$. Thus $J\le K-1$ and
+```math
+                         S(x)\le0\quad(x\in\mathbb R). \qquad\text{(10)}
+```
+Indeed, $t$ decreases strictly, so starting from the right, the multiplier cancels each sign change. Roots of even multiplicity require no additional factors.
+
+By (5), (8), and (9),
+```math
+ 0\lt M\le 2(P_{\ast}+J_{\ast})\le2\left(J_{\ast}+\int_0^\infty|\mathcal E(t)|\frac{dt}t\right)\lt .972M .
+```
+This is a contradiction. Hence $`c_K\gt 0`$. This also rules out $R\equiv0$. $\square$
+
+### 6. Decay from the same inequality
+
+Fix $K$. Apply the same procedure for canceling sign changes to the polynomial $`C(v)-c_Kv^K`$, taking $\Pi=1$ if it vanishes identically. Its degree is at most $K-1$ and its constant term is zero, so we still need at most $K-1$ roots, including the root at zero when required. We now have
+```math
+ S(x)\le c_K|\Pi(t)|t^p e^{Kx}.
+```
+With this new multiplier, (5), (8), and (9) give directly
+```math
+ .028M\le 2c_K\int_{\mathbb R}|\Pi(t)|t^p e^{Kx}\thinspace dB(x). \qquad\text{(11)}
+```
+
+For $x\ge0$, (3) gives $\sup t e^{Kx}\lt \infty$. With $dB=-dt/t$, it remains to integrate $`(1+t_0)^{K-1}t^{p-2}`$ up to $`t_0`$. Thus this part of the integral is $`O_K((1+t_0)^{p+K})`$. For $x\le0$, write $X=-x$. By (3) of Appendix B,
+```math
+      X\ge XP(X)\ge t-1.553-\log(t+1).
+```
+Since $`|\Pi(t)|\le(1+t)^{K-1}`$, this part of the integral is at most
+```math
+  e^{1.553K}\int_0^\infty (1+t)^{2K-1} t^{p-1} e^{-Kt}dt
+                    \le C_K p^{2K-1}\Gamma(p) K^{-p}.
+```
+
+By the recurrence for the gamma function, the bound on the right eventually dominates any fixed positive base raised to the power $p$. Hence
+```math
+                M\le C'_K c_K p^{2K-1}\Gamma(p) K^{-p}. \qquad\text{(12)}
+```
+
+**From $G$ back to $F$.** Fix $`0\lt R_0\lt K`$. Take $`a_0=p/R_0`$ and $`r=-Z(-a_0)`$. By (2) and (3) of Appendix B, $`a_0=r+\omega(r)`$ with $0\le\omega(r)\le1.553+\log(r+1)$. Thus $r\ge1$ for sufficiently large $p$, and
+```math
+\Pi(-r)\ge1,\qquad r^{-p}\le C_{K,R_0}p^{2K} a_0^{-p}.
+```
+
+For the second inequality, use $`r\ge a_0/2`$ to obtain $`p\log(a_0/r)\le2R_0\omega(r)\le2K\log p+O_{K,R_0}(1)`$. By the tangent bound for the beta integral in Appendix D, Section 4, we have $h(-r)\le m(r)M$ with $m(r)\le p+K$. Comparing the nonnegative coefficients term by term gives
+```math
+ \begin{aligned}
+   F(R_0)&\le a_0 e^{a_0R_0}G(1/a_0)\\
+         &\le a_0 e^p(p+K) M r^{-p}.
+ \end{aligned}
+```
+The first line follows from $`(a_0R_0)^{m+1}/(m+1)!\le e^{a_0R_0}`$. Substituting (12) and using $\Gamma(p)\le C p^{p-1/2}e^{-p}$ gives the desired estimate
+```math
+F(R_0)/c_K\le C_{K,R_0}p^{4K+1}
+                                       (R_0/K)^p\longrightarrow0 .
+```
+We obtain decay here only under the strict inequality $`R_0\lt K`$. Only such values of $`R_0`$ are needed in (7) of Part I. $\square$
+
+## Appendix A. Boundary angles and harmonic comparison on the crosscut
+
+In the coordinates of Part II, let
+```math
+ \begin{gathered}
+ D=x^2+\pi^2,\quad \sigma=(1+e^{-x})^{-1},\quad T=D\sigma-x,\qquad
+ \xi=\xi(x)=\log(1+e^x)-\tfrac12\log D,\quad \xi_x=T/D,\\
+ Y=Y(\xi)=\arg(x+i\pi),\qquad q=q(\xi)=\pi/Y .
+ \end{gathered}
+```
+We use $q$ for this geometric quantity only in this section. A subscript $x$ denotes differentiation with respect to $x$. Primes on $A,Y,q$ denote differentiation with respect to $\xi$, and primes on $B$ denote differentiation with respect to $x$. Write $\zeta=-\log(-w)=\xi+i y$, $H=V+iv=\log\Phi(w)$, with $0\le y\le Y(\xi)$. The negative real axis forms the lower bank. Thus
+```math
+   V(\xi,0)=A(\xi),\quad V(\xi,Y)=B(x),\quad
+             v(\xi,0)=0,\quad v(\xi,Y)=\pi.
+```
+
+We begin with some elementary real-variable estimates. For $x\lt 0$, clearly $T\gt 0$. For $x\ge0$, the inequality $e^x\ge1+x$ gives
+```math
+ \sigma-\tfrac12\ge x/(4+2x)\ge x/D,\qquad
+ \tfrac12\le\xi_x\lt 1,\qquad |Y'|=\pi/T\le 2/\pi .
+```
+
+### 1. A unimodality argument for the boundary angle
+
+For every real $X$,
+```math
+ \alpha(X+1+e^X)\lt c\thinspace \alpha(X),\qquad
+ \alpha(X)=\pi/2+\arctan(X/\pi),\quad c=1.37 .
+```
+It suffices to locate a single minimum. Let $f$ be the right-hand side minus the left-hand side, and put $`B_0=1+e^X`$. Since $\alpha'(X)=\pi/(X^2+\pi^2)$, the sign of $f'$ is the sign of
+```math
+ g(X)=c B_0(B_0+2X)+(X^2+\pi^2)(c-1-e^X)
+```
+On the nonnegative half-line, we have $g(0)\lt 0$, and all the other Taylor coefficients are positive. The linear and quadratic coefficients follow by direct expansion. For $k\ge3$,
+```math
+ g^{(k)}(0)=c(2^k+2+2k)-\pi^2-k(k-1)\gt 0
+```
+since consecutive values of the right-hand side differ by $c(2^k+2)-2k\gt 0$. Thus $g$ is strictly increasing on this half-line and has a unique zero $`X_{\ast}`$.
+
+On the negative half-line, put $H(s)=-e^s g(-s)$. Expanding gives
+```math
+ H(s)=s^2+\pi^2+2c(s-1)-c e^{-s}
+       -e^s\lbrace (c-1)(s^2+\pi^2)+c(1-2s)\rbrace .
+```
+The coefficients of degrees zero through two are positive. For $k\ge3$,
+```math
+ -H^{(k)}(0)=(c-1)(k(k-1)+\pi^2)+c(1-2k+(-1)^k).
+```
+The right-hand side is negative for $k=3,4,5$ and positive for $k=6,7$. Thereafter it increases along both the even and the odd subsequences. Thus $H(s)/s^5$ decreases strictly from positive infinity to negative infinity on $s\gt 0$. It follows that $f$ first increases and then decreases on the negative half-line, with $f(-\infty)=0$. It remains to show that $`f(X_{\ast})\gt 0`$.
+
+Substituting $3.14159\lt \pi\lt 3.14160$, $1.4918\lt e^{0.4}\lt 1.4919$, and $1.5068\lt e^{0.41}\lt 1.5069$ gives $g(0.4)\lt -0.01$ and $g(0.41)\gt 0.01$. Since $\alpha$ is increasing,
+```math
+ f(X_{\ast})\ge c\thinspace \alpha(0.4)-\alpha(1.41+e^{0.41})\gt 2.325-2.320\gt 0 .
+```
+For the first term we use $\arctan z\ge z-z^3/3$. For the second we use $\arctan z=\pi/4+\arctan((z-1)/(z+1))$ and $\arctan(-u)\le -u+u^3/3$ for $u\ge0$. The two bounds on the exponentials follow from the Taylor polynomial of degree eight and a geometric bound on the remainder.
+
+### 2. A single linear comparison on the crosscut
+
+Put $`\xi_0=\xi(0)=-\log(\pi/2)`$. Throughout the strip,
+```math
+ v(\xi,y)\ge [1.5+(\xi-\xi_0)/2]y.
+```
+It suffices to apply the comparison principle for bounded harmonic functions where the expression in brackets is positive and to verify $`q=\pi/Y\ge1.5+(\xi-\xi_0)/2`$ on the upper bank. In the two cases below, $q(x)$ abbreviates $q(\xi(x))$.
+
+* For $x\ge0$, we have $`\xi-\xi_0\le x`$. The function $q$ is increasing. Its value at $x=0$ is 2, and its values at $x=1,1.8,2$ exceed $2.4,2.5,3$, respectively. These bounds cover $`[0,1],[1,1.8],[1.8,2],[2,3]`$ in turn. Beyond these intervals, use $q\ge x$.
+* For $x=-u\le0$, consider first $0\le u\le1.8$ and use $q\ge1.5$. For $1.8\le u\le3.2$, use $`\xi_0-\xi(-1.8)\gt .65`$ and $q(-3.2)\gt 1.3$. For larger values, use $`\xi_0-\xi(-3.2)\gt 1`$ and $q\gt 1$.
+
+In particular, on the crosscut $`\xi=\xi_0`$ we have $v\ge1.5y$.
+
+## Appendix B. Integral representation of the inverse map and radial comparison
+
+### 1. The inverse map and two one-dimensional bounds
+
+We retain the boundary parametrization of Part II,
+```math
+      P=P(X)=(1+e^{-X})^{-1},\quad w=z(X)=P(X)(X+i\pi),\qquad t=Z(w)\gt 0. \qquad\text{(1)}
+```
+
+Write $W=Z^{-1}$. On the positive real axis, $W(t)=z(X(t))$, where $X(t)$ increases strictly from $-\infty$ to $+\infty$. Let $\mu$ be the probability measure on $(0,\infty)$ with distribution function $P(X(t))$. Then
+```math
+ W(v)=v-\int_0^\infty\log(1-v/s)\thinspace d\mu(s),\qquad
+ W'(v)=1+\int_0^\infty\frac{d\mu(s)}{s-v}\quad(\Im v\gt 0), \qquad\text{(2)}
+```
+where the logarithm is real for negative real $v$. Indeed, $\Im(W(v)-v)$ has boundary values $\pi P(X(t))$ on the positive half-line and zero on the negative half-line. By (2) of Part II, it is $`O(|v|^{1/2})`$ at infinity. Hence it is the Poisson integral of these bounded boundary values. To see this, subtract the Poisson integral and extend the difference by odd reflection across the real axis. The resulting entire harmonic function has sublinear growth and is therefore constant. Writing the boundary values as $`\int\pi{\mathbf{1}}_{t\gt s}d\mu(s)`$, we obtain $-\arg(1-v/s)$ as the harmonic extension of each step. Differentiating first at interior points, with the derivatives bounded by $1/\Im v$, gives the second identity in (2). Integrating along the negative axis from $-a$ to $-r$ and letting $a\downarrow0$, we obtain by monotone convergence and $W(0)=0$ that
+```math
+     -W(-r)=r+\omega(r),\qquad
+                \omega(r)=\int\log(1+r/s)d\mu(s)\lt \infty .
+```
+The first identity follows by analytic continuation. We may also take boundary values of the real part on the positive half-line, since $\mu$ has a bounded continuous density on every compact subinterval.
+
+**Radial bounds.** For $r\gt 0$,
+```math
+  \omega(r)\le 1.553+\log(r+1),\qquad
+       \Re W(t)\ge t-\omega(t)\quad(t\gt 0). \qquad\text{(3)}
+```
+
+The second bound follows from $`|1-t/s|\le1+t/s`$. We prove the first in the next section.
+
+### 2. Sharper bounds on both banks by beta averaging
+
+We retain the notation $W,\mu,\omega$ of Appendix B. Put $`P_+(t)=\mu(0,t)`$. Then
+```math
+ A_+(t)=\Re W(t)=P_+(t)\log\frac{P_+(t)}{1-P_+(t)}
+ = t-\int\log|1-t/s|\thinspace d\mu(s).
+```
+In this section, $P$ without an argument denotes $`P_+(t)`$. The only tangent line inequality we need is
+```math
+ A_+(t)\ge\alpha P_+(t)-.91,\qquad\alpha=\pi/\sqrt3.
+```
+Indeed, the function $v\log(v/(1-v))$ is strictly convex. Its tangent line of slope $\alpha$ has intercept $-b$, where $b+\log b=\alpha-1$. Direct substitution of $.91$ shows that $b\lt .91$.
+
+Put
+```math
+ C_0(u)=-\log|1-u|+\tfrac12\log(1+u+u^2)
+ -\sqrt3\left(\arctan\frac{2u+1}{\sqrt3}-\frac\pi6\right).
+```
+Then for $r\gt 0$ and any $u\gt 1$,
+```math
+ \boxed{\space \omega(r)\le1.553+\log(r+1),\qquad
+ t\le u\lbrace A_+(t)+.91+P_+(t)C_0(u)\rbrace .\space }
+```
+The right-hand side of the second bound is known, since the parameter $X$ on the positive bank gives $`A_+(t)=XP,\space P=(1+e^{-X})^{-1}`$ without having to solve for $t$.
+
+**Proof.** For $R\gt 0$, let
+```math
+ d\lambda(x)=\frac{\sqrt3}{2\pi}\frac{dx}{x^{2/3}(R-x)^{1/3}},
+ \qquad 0\lt x\lt R .
+```
+This is a probability measure. Its Cauchy transform is $H(z)=\int(z-x)^{-1}d\lambda(x)=z^{-2/3}(z-R)^{-1/3}$, with the branch asymptotic to $1/z$ at infinity. One can verify this for real $z\gt R$ by substituting $x=Ry/(1+y)$ and then apply analytic continuation. In particular, on $(0,R)$ we have $\Re H(x+i0)=\alpha\lambda'(x)$.
+
+For a real point $`b\notin[0,R]`$, put $d=1/H(b)$ and introduce the probability measure $`\mathrm d\lambda_b(x)=d\thinspace \mathrm d\lambda(x)/(b-x)`$. Its mean is $b-d$ and its Cauchy transform is $(1-dH(z))/(z-b)$. Let
+```math
+ J_b(s)=\log|b-s|-\int\log|x-s|\thinspace d\lambda_b(x)
+            -\alpha\thinspace \lambda_b([s,R]).
+```
+This function is constant on $0\lt s\lt R$. Indeed, the principal value giving the derivative of the logarithmic potential is the real part of the new Cauchy transform, which cancels the derivatives of the other two terms. To justify differentiation at an interior point, it suffices to subtract the value of the density at that point in a neighborhood of it. Continuity at the endpoints follows from the integrability of the logarithmic singularities against the weights $x^{-2/3}$ and $(R-x)^{-1/3}$. For $s\gt R,\space s\ne b$,
+```math
+ J_b'(s)=\frac{d H(s)}{s-b},\qquad J_b(+\infty)=0.
+```
+Put $v=(b/(b-R))^{1/3}\gt 0$. Since $d=b/v$, integration gives
+```math
+ J_b(R)=-\mathrm{PV}\!\int_R^\infty \frac{d H(s)}{s-b}\thinspace ds
+       =\mathrm{PV}\!\int_0^v \frac{3y}{1-y^3}\thinspace dy=C_0(v),
+```
+with the substitution $y=v(1-R/s)^{1/3}$. If $b\gt R$, the logarithmic singular parts agree on both sides of $b$, which justifies taking the principal value above.
+
+Averaging the formula for the real part on the positive bank over $x$ with respect to $`\lambda_b`$ and using the tangent line as a lower bound gives
+```math
+ \int\log|1-b/s|\thinspace d\mu(s)
+       \le b-d+.91+\int J_b(s)\thinspace d\mu(s).
+```
+We may interchange the integrals because $\omega(1)\lt \infty$, the logarithmic potential is continuous and bounded on compact intervals, and for $s\gt 2R$ the function $`\log|1-x/s|`$ is uniformly bounded.
+
+For $b=-r$, take $R=3$. Then $d=-r/v$, and $`J_b`$ decreases on $s\gt R$. Hence
+```math
+ \omega(r)\le .91+r/v-r+C_0(v),\qquad v=(r/(r+3))^{1/3}.
+```
+The derivative of the right-hand side with respect to $r$ is $(1+3/r)^{1/3}-1\ge1/(1+r)$. Thus, after subtracting $\log(1+r)$, we obtain an increasing function with limit $.91+1+\tfrac12\log 3-\pi/(2\sqrt3)\lt 1.553$.
+
+For $b=t$, take $R=t(1-u^{-3})$. On $R\lt s\lt t$, $`J_b`$ decreases, and on $s\gt t$ it increases to 0. Its integral with respect to $\mu$ is therefore at most $`P_+(t)C_0(u)`$. Substituting $d=t/u$ and identifying the left-hand side as $`t-A_+(t)`$ gives the second bound. This proves the claim.
+
+**An angle bound for the inverse map.** For $a,b\gt 0$,
+```math
+                   0\lt \arg W'(a+ib)\le \pi/a . \qquad\text{(4)}
+```
+By (2), $W'$ has positive imaginary part, so its argument is a bounded harmonic function with boundary value zero on the negative half-line. On the positive half-line, the boundary value
+```math
+  \theta(t)=\arg z'(X(t))=\arg(X(t)+1+e^{X(t)}+i\pi)
+```
+decreases strictly to zero. The Poisson formula for bounded harmonic functions and monotone convergence give
+```math
+ \int_0^\infty\theta(t)dt
+   =\lim_{b\to\infty}\pi b\arg W'(ib)=\pi .
+```
+The last equality follows from $b/(s-ib)\to i$ and dominated convergence in (2). Using the superlevel sets of $\theta$, write it as an integral of indicator functions of intervals $(0,L)$. For fixed $a,b$, we have
+```math
+ \int_0^L\frac{b\thinspace ds}{(s-a)^2+b^2}\le\frac{\pi L}{a}.
+```
+For $L\ge a$, simply extend the integral to the whole real line. For $L\le a$, the left-hand side is a convex function of $L$ on $`[0,a]`$ and vanishes at zero. A second application of the Poisson formula gives (4).
+
+**Angle comparison.** For $A,v\gt 0$,
+```math
+        \arg W'(A+iv)\le\min\left\lbrace \frac{\pi}{A+v},\frac1v\right\rbrace . \qquad\text{(C2)}
+```
+The second bound follows immediately because the boundary argument integrates to $\pi$. Thus it suffices to consider $v\le A/(\pi-1)$. Using the same superlevel set decomposition of the boundary argument as above, we need only prove
+```math
+ \int_0^L \frac{v\thinspace dh}{(h-A)^2+v^2}\le \frac{\pi L}{A+v}.
+```
+For $0\lt L\le A$, the integral is convex in $L$ and hence at most $\pi L/(2A)$. For $L=A+u,\space u\ge0$, it is at most $\pi-\arctan(v/u)\le\pi-v/(u+v)$, with the value at $u=0$ understood by continuity. This suffices because
+$v(A+v)\ge\pi v^2\ge\pi(v-u)(v+u)$.
+
+### 3. A radial lower bound at the far end
+
+We use this estimate only for $t\ge12$. Put $U(t)=1.553+\log(1+t)$. By (3), $X\ge XP\ge t-U(t)\gt 7.8$, so $P\gt .999$. For $y\ge2\pi P$, put $`r_{\ast}=-Z(-|w+iy|)`$. Then $`r_{\ast}\gt .6t`$. Indeed, evaluating at $t=12$ and comparing derivatives gives
+```math
+ XP\ge t-U(t)\gt .92t-3.2,\qquad .6t+U(.6t)\lt .674t+2.78.
+```
+Consequently,
+```math
+ |w+iy|^2\ge(XP)^2+(3\pi P)^2\gt
+ (.92t-3.2)^2+9.4^2\gt (.674t+2.78)^2 .
+```
+For the last inequality, expanding the difference gives a quadratic with positive leading coefficient and negative discriminant. The claim now follows from $-W(-.6t)\le .6t+U(.6t)$.
+
+## Appendix C. The seam integral
+
+We use the local notation $a=\pi/2,\space w=-R e^{-iy},\space z=z(w)$ of Part II, Section 3. Here $R=a,\space 0\le y\le a$. We also write $`W_-(r)=-W(-r)=r+\omega(r)`$.
+
+### 1. Real bounds for two parameters on the arc
+
+Let $`\tau=y/a,\space h_0=1-\tau`$ and write $z=\chi-i\eta$. On $R=a$ we have
+```math
+ 0\le\chi\le a\cos y,\qquad
+ \pi-y+a\le\eta\le a(3.147-\tau).
+```
+Indeed,
+```math
+ F_b(a)+a\cos y+\log a=a\sin(ah_0)-\log(2+h_0-\cos(ah_0)).
+```
+Since $`\sin(ah_0)\ge h_0`$ and $`1-\cos(ah_0)\le a^2h_0^2/2`$, the first three terms of the exponential series show that this difference is nonnegative. Thus $\theta\ge a$, $\Re q\le0$, and $`e^\chi=|q|/a\ge(b+a)/a\ge1`$.
+
+The chord bound for the sine gives $`1-\cos(ah_0)\ge h_0^2`$. We combine this with
+```math
+ \log(1+h_0+h_0^2)\ge h_0+h_0^2/2-2h_0^3/3,\quad
+ a\sin(ah_0)\le a^2h_0-(a^4/6-a^6/120)h_0^3
+```
+where the first inequality follows by differentiation and the second by Taylor expansion. These estimates show that the difference above is less than $`.23a(1+h_0+h_0^2)`$. Indeed, $a^4/6-a^6/120\gt 2/3$, and it remains only to check that $`.361-1.107 h_0+.861h_0^2\gt 0`$. Since $`-F_b'(\theta)\ge b+a\ge a(1+h_0+h_0^2)`$ for $\theta\ge a$, we obtain $\theta\lt a+.23$, so $\eta=\pi-y+\theta$ satisfies the stated bounds.
+
+### 2. Integral bounds for the individual terms
+
+Write $`W_-(r)=-W(-r)=r+\omega(r)`$. By (2) of Appendix B, this function is strictly increasing and concave. On the negative bank we have the expansion
+```math
+ h(-r)=\sum_{m,n} c_{mn}D_{mn}(r),\qquad D_{mn}(r)=r^m W_-(r)^{-n},
+ \quad c_{mn}\ge0,\quad p\le m\lt n,\quad n\ge p+K .
+```
+For any $s\gt 0$, set $`e=s W_-'(s)/W_-(s)\in(0,1)`$. Using the tangent line at $s$ as an upper bound gives
+```math
+ \int_0^\infty D_{mn}(r)\frac{dr}{r}
+ \space \ge\space D_{mn}(s)\int_0^\infty\frac{u^{m-1}}{(1-e+eu)^n}\thinspace du
+ =D_{mn}(s)\frac{\mathrm B(m,n-m)}{e^m(1-e)^{n-m}} .
+```
+It follows that
+```math
+ D_{mn}(s)\le C_n \int_0^\infty D_{mn}(r)\frac{dr}{r},\qquad
+ C_n=\frac{(j/n)^j(1-j/n)^{n-j}}{\mathrm B(j,n-j)},\quad j=\lfloor n/2\rfloor .
+```
+To obtain this bound, maximize first over $e$ and then over $m$. In the second maximization, the ratio of consecutive terms is $A(m)/A(n-m-1)$, where $A(k)=(1+1/k)^{k+1}$ is decreasing. Moreover, $`C_{n+1}/C_n=A(\lfloor n/2\rfloor)/A(n)\lt 4/\exp(1)`$.
+
+### 3. An explicit integral bound on the crosscut
+
+Let $`\beta=.37,\space S=\sec(\beta a\tau),\space F=S^{1/\beta},\space v_0=3.147-\tau,\space Q=(v_0^2+\cos^2(a\tau))^{1/2}`$. Following the path used for the angle comparison in Part II down from a point on the arc to the negative bank gives $`|t|\le s`$, where $`W_-(s)=aF`$. Furthermore,
+```math
+ \frac{|dt|}{|t|}\le S\thinspace d v,\qquad
+ v/\pi\ge\tfrac34\tau
+```
+by $`|dt|/|t|=\sec(\arg H_\zeta)\thinspace dv`$, (1) of Part II, and the linear comparison in Appendix A. Here $v$ is the harmonic coordinate of Part II. The terms with $\ell=0$ in the two kernels cancel. For $\ell\ge1$,
+```math
+ F\left|\frac{z}{z-2\pi i\ell}\right|\le\frac{FQ}{v_0+4\ell},
+ \qquad
+ F\left|\frac{-w}{-w-2\pi i\ell}\right|\le\frac{F}{\sin(a\tau)+4\ell}.
+```
+For the first bound, $(u^2+b^2)/(u^2+(b+4\ell)^2)$ is increasing in each variable on $0\le u\le1,\space b\ge2$. After substituting the upper bounds, drop $u^2$ from the denominator. For the second bound, it suffices to take the imaginary part of the denominator. Comparing terms as in Section 2, we find that $`J_{\ast}/H_{\ast}`$ is at most the supremum over $n\ge p+K$ of
+```math
+ \int_0^\pi I_n(\tau)\thinspace dv,\qquad
+ I_n(\tau)=C_n S\sum_{\ell\ge1}
+ \left[\left(\frac{FQ}{v_0+4\ell}\right)^n+
+       \left(\frac{F}{\sin(a\tau)+4\ell}\right)^n\right].
+```
+The termwise comparison uses only $`|t|^m a^{-n}\le F^n D_{mn}(s)`$.
+
+**Three endpoints suffice.** Each term of $`I_n`$ is log-convex in $\tau$. The reciprocals of both denominators are log-convex, and the second derivative of $\log F$ is at least $\beta a^2\gt .91$. Moreover,
+```math
+ (\log Q)''=\frac{1-a^2\cos(2a\tau)}{Q^2}
+            -\frac{(2v_0+a\sin(2a\tau))^2}{2Q^4}\gt -.83 .
+```
+For $\tau\le1/2$, use $`v_0\ge2.647`$ and $`Q\ge v_0`$. For $\tau\ge1/2$, use the nonnegativity of the first term and $`v_0\ge2.147`$. Evaluating at the two endpoints shows that both ratios inside the brackets are less than $.57$. Since $`C_{n+1}/C_n\lt 4/\exp(1)`$, it follows that $`I_n`$ decreases with $n$.
+
+It therefore suffices to take $n=4$. At $\tau=0,1/2,1$, the values of $`I_4`$ are less than $.0238,.0238,.0616$, respectively. To verify these bounds for each sum $`\sum_{\ell\ge1}(A/(B+4\ell))^4`$, apply the midpoint inequality for convex functions on each successive unit interval in $`[5/2,\infty)`$ to obtain the upper bound
+```math
+ \left(\frac A{B+4}\right)^4+\left(\frac A{B+8}\right)^4+
+ \frac{B+10}{12}\left(\frac A{B+10}\right)^4 .
+```
+The piecewise linear interpolant $U(\tau)$ of the three bounds above is nondecreasing and, by convexity, is an upper bound. Using $v/\pi\ge.75\tau$ and integrating by parts, we obtain
+```math
+ \frac{J_{\ast}}{H_{\ast}}\le\int_0^\pi U(\tau)\thinspace dv
+ \le\pi\left[\tfrac14 U(1)+\tfrac34\int_0^1 U(\tau)\thinspace d\tau\right]\lt .127 .
+```
+Here we use only that $\tau\mapsto v$ increases from 0 to $\pi$.
+
+## Appendix D. Constant-step differences
+
+For $X=-x\gt 0$ we use (8) of Part II and the function $\mathcal F$ defined just before it. Here $w=P(X)(X+i\pi)$ and $t=Z(w)\gt 0$. Let $`W_-(r)=-W(-r)=r+\omega(r)`$. The path comparison and (3) of Appendix B give
+```math
+ 2t-XP\le W_-(t)\le P\sqrt{X^2+\pi^2}\cos(.37\alpha(X))^{-1/.37}.
+```
+Extending this inequality to $X=0$ gives $`t_0\lt 1.28`$. Sections 1 and 2 below estimate the expansions with nonnegative coefficients directly. Section 3 also uses the formula for interior points outside the arc. Section 4 treats the unbounded real interval.
+
+### 1. A uniform bound for the first pair of shifts on $X\ge0,\space t\le3$
+
+On this interval, for $p\ge3$ we have
+```math
+ \int |\mathcal F(2\pi P)-\mathcal F(2\pi)|\thinspace dt/t
+ \lt .148\int_0^\infty h(-r)\thinspace dr/r .
+```
+We first prove that
+```math
+ 3\pi P\ge D(t):=\max\lbrace 4.71,\min(1.7t+2.54,1.12t+3.67)\rbrace .
+```
+The representation in Appendix B and the path comparison in Part II give
+```math
+ 2t-XP\le t+\omega(t)\le
+ P\sqrt{X^2+\pi^2}\cos(.37\alpha_X)^{-1/.37},\qquad
+ \alpha_X=\pi/2+\arctan(X/\pi).
+```
+Thus $t\le P L(X)$, where $L$ is the arithmetic mean of $X$ and the product of the square root and the power of the cosine in the preceding display. The second derivative of this product is the product itself times $`1.37\pi^2\sec^2(.37\alpha_X)/(X^2+\pi^2)^2`$, so $L$ is positive, increasing and convex. Since $X=\log(P/(1-P))$ is increasing and convex for $P\ge1/2$, the product $P L(X)$ is also convex in $P$. At the three points $P=.5,.62,.75$ its values are less than $1.276,1.935,3.022$, respectively. Thus $1.7t+2.54\le9.42P$ on the first interval and $1.12t+3.67\le9.42P$ on the second. For $P\ge.75$ the claim follows from $t\le3$.
+
+The expansions of $\Pi(-r)$ and $G$ with nonnegative coefficients reduce the proof to a termwise comparison for exponents $l\ge3,\space n=l+j,\space j\ge1$. Fix $\Re w=XP$ and let the imaginary part $y$ increase from $3\pi P+2k\pi$ to $\pi P+2\pi+2k\pi$. For the function $(XP+iy)^{-n}$, the ratio of the modulus of its derivative to the rate of decrease of its modulus is $\sqrt{1+(XP/y)^2}\le\sqrt{1+(X/(3\pi))^2}$. Since the intervals are disjoint, the sum of the integrals of the derivative modulus over them is at most
+```math
+ \sqrt{1+(X/(3\pi))^2}\left(P\sqrt{X^2+9\pi^2}\right)^{-n}
+ \le (3\pi P)^{-n}\le D(t)^{-n}.
+```
+On the negative bank, taking the tangent to the right-hand side of $\omega(r)\le1.553+\log(1+r)$ at 2 gives $r+\omega(r)\le ar+c$, where $a=4/3,\space c=1.985$. The normalizing denominator is therefore at least
+```math
+ \int_0^\infty r^{l-1}(ar+c)^{-l-j}\thinspace dr=a^{-l}c^{-j}\mathrm B(l,j).
+```
+Thus the density of the normalized numerator with respect to $dt/t$ is at most
+```math
+ Q_{l,j}(t)=l\binom{l+j-1}{l}(at/D)^l(c/D)^j .
+```
+For fixed $l$, the ratio of successive terms in $j$ is $(1+l/j)c/D$, so a maximum is attained at $`j_l=1+\lfloor lc/(D-c)\rfloor`$. For fixed $j$ we have $`Q_{l+1,j}/Q_{l,j}=(1+j/l)at/D`$. Substituting $`j=j_{l+1}`$ gives the upper bound $(1+1/l)at/(D-c)$ for the ratio of successive maxima. For $l\ge4$ this bound is at most $5/(7.03-1.985)\lt 1$. In passing from 3 to 4, we have $`j_4`$ equal to 3 when $D\le3c$. In this case $t\le2.05$, so the ratio is at most $2at/D\lt 1$. When $D\gt 3c$ we have $`j_4=2`$, and the ratio is at most $5at/(3D)\lt 1$.
+
+It therefore suffices to integrate the maximum for $l=3$. In the interiors of the four intervals determined by $0,217/170,1.425,113/58,3$, the values of $`j_3`$ are $3,3,2,2$, respectively. The corresponding integrals are strictly less than
+```math
+ .0354,\quad .0118,\quad .0361,\quad .0646.
+```
+Their sum is less than $.148$. All these comparisons involve only rational numbers. The constant piece can be integrated directly. On a linear piece $D=mt+b$, set $z=mt/(mt+b)$. Then $t^2D^{-3-j}dt=m^{-3}b^{-j}z^2(1-z)^{j-1}dz$, so we need only integrate polynomials of degrees two through four. This proves the bound.
+
+### 2. The second and all subsequent pairs of shifts
+
+Write $`M_0=H_{\ast}=\int_0^\infty h(-r)dr/r`$ and retain the constant-step function $\mathcal F$ of Part II. We restrict attention to $X\ge0,\space t\le12$. For $p\ge3$ we have
+```math
+ \int \sum_{\ell\ge2}
+ \big|\mathcal F(2\pi\ell P)-\mathcal F(2\pi(\ell-1)P+2\pi)\big|
+ \frac{dt}{t}
+ \lt .060M_0.
+ \qquad\text{(T)}
+```
+The definition of $\mathcal F$ still includes the factor $\Pi(t)(-t)^p$. In this section we use only the integral $`H_{\ast}`$ on the negative bank to bound the individual terms.
+
+#### 1. Individual terms, tangents and grouping
+
+Expand $\Pi(-r)$ and $G$ in series with nonnegative coefficients, omitting zero terms, and use $`|\Pi(t)|\le\Pi(-t)`$. Each term corresponds to
+```math
+ m=p+j\ge3,\qquad n\ge p+K\ge m+1,\qquad
+ I=\int_0^\infty \frac{r^m}{(-W(-r))^n}\frac{dr}{r}.
+```
+It suffices to prove the same relative bound for every term. The two-bank beta average bound $\omega(r)\le1.553+\log(r+1)$ and the tangent to $\log(r+1)$ at $r=8$ give
+```math
+ -W(-r)\le\alpha r+\delta,\quad \alpha=10/9,\quad\delta=2.87,\quad
+ I\ge\alpha^{-m}\delta^{m-n}\mathrm B(m,n-m).
+```
+In what follows, $B$ denotes the modulus of the shifted point. For $B\gt \delta$, write $`R=(B-\delta)/\alpha,\space e=1-\delta/B,\space P_{mn}=e^m(1-e)^{n-m}/\mathrm B(m,n-m)`$. Then
+```math
+ \frac{nt^m}{B^{n+1}I}\le (t/R)^m\frac{m}{B-\delta}P_{m+1,n+1}.
+```
+Here $`nP_{mn}=mP_{m+1,n+1}/e`$. We also have
+```math
+ P_{mn}\le\sqrt{\frac{m}{2\pi}\left(1-\frac{e}{1+e/m}\right)} .
+ \qquad\text{(1)}
+```
+Indeed, first maximize over all integers $n\gt m$. Since $`P_{m,n+1}/P_{mn}=n(1-e)/(n-m)`$, the maximum is attained at an index satisfying $n\le m/e+1$. For any fixed $n$, we bound the value by its maximum over the parameter, attained at $e=m/n$. Stirling's upper bound for the binomial coefficient then gives $`P_{mn}\le\sqrt{m(1-m/n)/(2\pi)}`$. This bound follows directly from the positivity and monotone decrease of the logarithmic remainder in Stirling's formula. The latter also follows by writing the difference of successive remainders as $(n+\tfrac12)\log(1+1/n)-1\gt 0$.
+
+Denote the shifts within $\mathcal F$ by $2\pi i k$ and group the terms by $h=\ell+k\ge2$. For fixed $h$, the integration intervals between the two real arguments in each pair join end to end, from $2\pi hP$ to $2\pi(P+h-1)$. Estimating each term by its derivative along the segment, we find that the total contribution divided by $I$ is at most
+```math
+ \sum_{h\ge2}\int_0^1
+ \frac{2\pi(h-1)(1-P)nt^m}{I\thinspace |XP+i\pi((2h+1)P+2(h-1)(1-P)s)|^{n+1}}\thinspace ds .
+ \qquad\text{(2)}
+```
+For fixed $t$ the right-hand side decreases as a function of $X$, since both the real and the imaginary parts in the denominator increase. We may therefore replace $X$ by a lower bound depending on $t$.
+
+#### 2. Formulas for all four intervals
+
+Choose the following five nodes for $X$.
+```math
+ (X_0,\ldots,X_4)=(0,1,2.5,4.5,7.5).
+```
+We construct two log-linear interpolants. The upper bound $T(X)$ lets us replace $X$ in (2) by a smaller value. The lower bound $`R_{\ast}(X)`$ estimates the radius on the negative bank corresponding to $`B_2`$. First compute both endpoint values separately on each interval $`[a,b]`$, with midpoint $q$. At each common endpoint take the larger of the upper bounds and the smaller of the lower bounds.
+
+**Verification of the upper bound.** The representation in Appendix B gives $\omega(t)\ge t-XP$, while the path comparison gives $`t+\omega(t)\le P\sqrt{X^2+\pi^2}\cos(.37\alpha_X)^{-1/.37}`$, where $`\alpha_X=\pi/2+\arctan(X/\pi)`$. Thus on the first interval the actual value of $t$ is at most $P L(X)$, where
+```math
+ L(X)=\big(X+\sqrt{X^2+\pi^2}\cos(.37\alpha_X)^{-1/.37}\big)/2.
+```
+This function is convex. The second derivative of the product of the square root and the power of the cosine in parentheses is the product itself times $`1.37\pi^2\sec^2(.37\alpha_X)/(X^2+\pi^2)^2`$. On the last three intervals we use the positive-bank estimate from the lemma on beta averages on the two banks and set $`L(X)=u[X+.91(1+e^{-X})+v]`$. Take $u=1.65,1.30,1.15$, respectively, and $`v=C_0(u)`$. Each of these choices of $L$ is also convex.
+
+Replace $L$ by its chord and take the tangent at the midpoint to the logarithm of the resulting product. Since $\log P$ and the logarithm of a positive affine function are both concave, the resulting upper bound has endpoint values
+```math
+ P(q)\frac{L(a)+L(b)}2
+ \exp\left[\pm\left(\frac{b-a}2(1-P(q))
+           +\frac{L(b)-L(a)}{L(b)+L(a)}\right)\right].
+```
+These give the two endpoint data for the upper interpolant.
+
+**Verification of the radius and ratio bounds.** Put $`B_h=P\sqrt{X^2+(2h+1)^2\pi^2}`$ and $`R_h=(B_h-\delta)/\alpha`$. Use the tangent lower bound
+```math
+ B_2\ge B_{\ast} =P(X)\frac{25\pi^2+qX}{\sqrt{25\pi^2+q^2}} .
+```
+The function $`\log(B_{\ast}-\delta)`$ is concave because it is the sum of $\log P$ and the logarithm of the positive concave function $(25\pi^2+qX)/\sqrt{25\pi^2+q^2}-\delta(1+e^{-X})$. Using the values of $`(B_{\ast}-\delta)/\alpha`$ at $a,b$ as the two endpoint values of the lower interpolant therefore gives $`R_2\ge R_{\ast}(X)`$. On this interval take $`e_0=1-\delta/B_{\ast}(a)`$, so that $`1-\delta/B_h\ge e_0`$. Convexity of the square root expression as a function of $h$ also gives
+```math
+ R_h/R_2 \ge 1+c(h-2),\qquad
+ c=\frac{2\pi}{\sqrt{b^2+25\pi^2}-\delta(1+e^{-b})}
+              \frac{5\pi}{\sqrt{b^2+25\pi^2}}.
+```
+**Use of the bounds.** After combining the endpoint values as above, increase the last value of $T$ to 12. Denote the resulting nodal values by $`T_i,\mathcal R_i`$ and interpolate their logarithms linearly between successive nodes. The approximations below serve only to locate the nodes for ease of verification. The calculations use the formulas above.
+```math
+ T_i\simeq(1.347,3.052,5.772,8.281,12),\qquad
+ \mathcal R_i\simeq(4.482,7.761,10.621,11.908,13.023).
+```
+Thus $T$ is increasing and $`T\lt R_{\ast}`$. For $`t\le T_0`$ set $X$ in (2) equal to 0. For $`T_0\lt t\le12`$ use the solution of $T(X)=t$. Since $T$ bounds the actual function $t(X)$ from above, the chosen $X$ does not exceed its true value, even when that value lies beyond the last node.
+
+#### 3. Summation and integration
+
+On each interval $`[a,b]`$, the tangent bound shows that the modulus in (2) is at least $`B_h(1+\eta s)`$, where
+```math
+ \eta=\frac{.4 e^{-b}}{1+(b/(5\pi))^2}.
+```
+Indeed, the relative slope is $2(h-1)e^{-X}/((2h+1)(1+(X/((2h+1)\pi))^2))$. Write $D=4$. The extra factor from integration along the segment is therefore at most $A(\eta)=(1-(1+\eta)^{-D})/(D\eta)$. We also have
+```math
+ \sum_{k\ge0}\frac{k+1}{(1+ck)^D}\le
+ Q_D(c)=1+\frac{2}{(1+c)^D}
+ +\frac1{c^2}\left(\frac{v^{2-D}}{D-2}
+                    -(1-c)\frac{v^{1-D}}{D-1}\right),\qquad v=1+1.5c.
+```
+For $k\ge2$ we use the midpoint integral bound for a convex function. The second derivative is positive because $(D+1)c(k+1)-2(1+ck)\gt 0$ for $k\ge1.5$.
+
+Let $`k=t/R_{\ast}(X)\lt 1`$ and $l=\max(3,-1.5/\log k)$. By (1), together with $`e\ge e_0`$, $m+1\ge D$, $`2\pi(1-P)/(B_2-\delta)\le .4e^{-X}/e_0`$ and $m\sqrt{m+1}\le m^{3/2}\sqrt{D/3}$, the expression in (2) is at most
+```math
+ J(X,t)=\frac{.4}{e_0}\sqrt{\frac{1-e_0/(1+e_0/D)}{2\pi}}
+ Q_D(c) A(\eta)\sqrt{D/3}\space e^{-X} l^{3/2} k^l .
+```
+Here $`\sup_{m\in\mathbb Z,\space m\ge3}m^{3/2}k^m\le\sup_{v\in\mathbb R,\space v\ge3}v^{3/2}k^v=l^{3/2}k^l`$. On each interpolation interval, when $t=T(X)$, each term $e^{-X}k^v$ with fixed real $v$ is the exponential of an affine function of $\log t$, so the supremum is convex. The integral over the interval is therefore bounded by the arithmetic mean of the two endpoint values of $J$ times $`\log(T_{i+1}/T_i)`$. For $`t\le T_0`$ we have $l=3$. Using the parameters of the first interval with $\eta$ set equal to $.4$ gives the bound $`J(0,T_0)/3`$.
+
+The integral over the initial interval $`t\le T_0`$, evaluated with $X=0$, is less than $.008$. Substitution into the original formulas gives trapezoidal bounds for the four intervals that are strictly less than the following values, respectively.
+```math
+ .027,\qquad .017,\qquad .005,\qquad .002 .
+```
+Including the initial interval, the sum is less than $.059$, proving (T).
+
+### 3. The first pair of shifts on the middle interval
+
+Normalize so that $M=1$. We prove that
+```math
+ \int_{3\le t\le12,\space X\ge0}|\mathcal F(2\pi)-\mathcal F(2\pi P)|\thinspace \frac{dt}{t}\lt .145.
+```
+We estimate the derivative on $2\pi P\le y\le2\pi$. When the presence of many real roots weakens the estimate from the interior formula, it simultaneously strengthens the estimate on the negative bank.
+
+#### 1. Geometric quantities
+
+Let $`b=w+iy,\space u=Z(b)=t+\delta+iY,\space D=\log(|u|/t),\space s=\delta/Y`$. Along the upward vertical ray from $w$, the function $\Re Z$ is strictly increasing. Since $\arg W'(Z)\le\pi/t\lt \pi/2$, the coordinate $Y$ also increases. The ray lies in the exterior domain because the real part of the curve is strictly increasing for $X\gt 0$ and is nonpositive for $X\le0$. Suppose $`t\in[A,B]`$. Subsection 5 explains how to ensure $`X\gt x_0`$. Set
+```math
+ P_0=P(x_0),\quad b_0=P_0\sqrt{x_0^2+9\pi^2},\quad h_0=2\pi(1-P_0),
+ \quad r_0=(b_0-2.19)/1.25,\quad R_0=r_0/B.
+```
+We have $`|b|\ge b_0,\space \Im b\le3\pi`$, and the two arguments in the difference are at most $`h_0`$ apart. The integral representation of the inverse map gives
+```math
+ \pi(3P_0-1)=:H\le Y\le 3\pi,\qquad Y\ge H+\arctan(Y/(t+\delta)),
+```
+since each $-\arg(1-u/v)$ with $v\gt 0$ is at most $\pi-\arg u$.
+
+For $A\lt 4$ take $l=1.5$, and otherwise take $l=2$. Set
+```math
+ I=\left\lbrace \begin{array}{ll}
+ \tfrac l2(\tan(\pi/A)+\tan(\pi/(A+l))),& A\lt 4,\\
+ A\tan(\pi/A)\log(1+l/A),& A\ge4,
+ \end{array}\right.
+ \qquad L(v)=I+\log(v/l)+.28/l^2 .
+```
+Here $Y\ge H\gt 3.8\gt l$. By $d\Re Z/dY=\tan\arg W'(Z)$ and the angle bound (C2), the increase in the real part from 0 to $l$ is at most $I$. For the two cases we use, respectively, the trapezoidal bound for the convex function $\tan(\pi/(A+v))$ and the monotonic increase of $\tan z/z$. Beyond this point we use $\tan(1/v)\le1/v+.56/v^3$, which follows from the positive coefficients of the power series for the tangent and the inequality $\tan1\lt 1.56$. Thus
+```math
+ \delta\le L(Y)\le L_{\ast}=L(3\pi),\quad Y\ge Y_{\ast}=H+\arctan\frac{H}{B+L_{\ast}},
+ \qquad s\le S_{\ast}=L(Y_{\ast})/Y_{\ast},\quad Y/t\ge z=Y_{\ast}/B .
+```
+Here $L(v)/v$ decreases for $`v\ge Y_{\ast}`$ because $`L(Y_{\ast})\gt 1`$.
+
+#### 2. Two quantities controlling all the roots
+
+If any root equals $t$, the difference vanishes. Otherwise set
+```math
+ a=p+\#\lbrace \rho_\nu\lt t\rbrace ,\quad B_{\ast}=\sum_{\rho_\nu\gt t}\log\frac{r_0+\rho_\nu}{\rho_\nu-t},
+ \quad L_u=(t/|u|)^p|\Pi(t)/\Pi(u)|,\quad
+ L_r=(t/r_0)^p|\Pi(t)|/\Pi(-r_0).
+```
+For any $`r_0\gt 0`$, comparison one root at a time gives
+```math
+ \log L_r\le -a\log(r_0/t)-B_{\ast},\quad m_0=p+\sum_\nu\frac{r_0}{r_0+\rho_\nu}\le a+B_{\ast},
+ \qquad \log L_u\le-aD+B_{\ast}\phi ,
+```
+```math
+ \phi=\frac{\delta}{t+r_0}
+ +\min\left(\frac{s^2}{1+s^2},\frac{s^2}{4(1-s^2)}\right). \qquad\text{(C1)}
+```
+Here $0\lt s\lt 1$. For roots less than $t$, use $`|u-\rho|/(t-\rho)\ge |u|/t`$. For $\rho\gt t$, set $`h=\rho-t,\space x=\delta/h,\space b_{\ast}=\delta/(t+r_0),\space c=(1-s^2)/s^2`$. We need only consider the case
+```math
+ 1\gt F_{\ast}=\frac{|u-\rho|^2}{h^2}=1-2x+(2+c)x^2\ge e^{-2x}+cx^2.
+```
+Then $`\log F_{\ast}+2x\ge F_{\ast}-e^{-2x}\ge cx^2`$. Using $`\log(1+x/b_{\ast})\ge2x/(2b_{\ast}+x)`$ gives
+```math
+ \frac{\log(h/|u-\rho|)}{\log(1+(t+r_0)/h)}
+ \le(1-cx/2)(b_{\ast}+x/2)\le b_{\ast}+\min(x/2,1/(4c)).
+```
+Since also $x/2\le s^2/(1+s^2)$, the claim follows.
+
+#### 3. Cauchy's formula for a small logarithmic sum over the roots
+
+Suppose $`B_{\ast}\le Qa`$, with $Q$ as in Subsection 5. Set
+```math
+ c_{\ast}=\min\left(\frac{S_{\ast}}{1+S_{\ast}^2},\frac{S_{\ast}}{4(1-S_{\ast}^2)}\right),
+ \quad F(d)=\tfrac12\log((1+d)^2+z^2)
+ -\tfrac32 Q\left(\frac d{1+R_0}+c_{\ast}\min(S_{\ast},d/z)\right).
+```
+Since $a/(a-1)\le3/2$, we have
+```math
+ D-\frac{a}{a-1}Q\phi\ge F(\delta/t)\ge
+ g:=\min\lbrace F(0),F(S_{\ast}z),F(L_{\ast}/A)\rbrace -\frac{(z-1)_+^2}{16}.
+```
+The last step uses only concavity. On $0\le d\lt z-1$ replace the logarithmic term by its tangent at $z-1$ to obtain a lower bound that is concave on the entire interval. Since the original second derivative is at most $1/8$, this costs at most $`(z-1)_+^2/16`$. After subtracting the affine term on each of the two pieces, we need only compare the endpoint values.
+
+Set $`F_0(u)=f_{\mathrm{out}}(u)/u`$. Cauchy's formula outside the arc and its derivative give, respectively,
+```math
+ |F_0(u)|\le1.06/(\pi Y),\qquad |F_0'(u)|\le1.06/(\pi Y^2).
+```
+In the derivative formula the reciprocal distance is replaced by its square. Since $`\Re u\ge t\ge t_0`$, the distance to the upper arc is at least $`|u|-t_0\ge\sqrt{t_0^2+Y^2}-t_0`$. By $`Y\gt 4.31,\space t_0\lt 1.28,\space J_{\ast}\lt .13`$, the correction factor for the upper arc is at most $\sqrt{1+(1.28/4.31)^2}+1.28/4.31\lt 1.35$, and that for the reflected arc is at most 1. Thus $1+.13(1.35^2-1)/2\lt 1.06$.
+
+For $\rho\gt t$, the estimate $\log(1+x)\ge 2x/(2+x)$ and the Cauchy-Schwarz inequality give
+```math
+ \frac{Y}{|u-\rho|\log(1+(t+r_0)/(\rho-t))}
+ \le \sqrt{\left(\tfrac12+\frac{\delta}{t+r_0}\right)^2+
+                  \left(\frac Y{t+r_0}\right)^2}
+ \le\kappa:=\sqrt{(\tfrac12+L_{\ast} /(A+r_0))^2+(3\pi/(A+r_0))^2}.
+```
+Here it suffices to substitute $\rho-t=(\rho-t-\delta)+\delta$. For $\rho\lt t$ use $`|u-\rho|\ge Y`$. Since $\Re W'(u)\ge1-1/(2Y)$, differentiating
+$`\mathcal F(y)=(-t)^p\Pi(t)uF_0(u)/((-u)^p\Pi(u))`$ gives
+```math
+ |\mathcal F'(y)|\le\frac{1.06}{\pi(Y-.5)}
+ \left[(p-1)+\frac{|u|}Y(1+a-p+\kappa B_{\ast})\right]L_u.
+```
+Substituting $p=3$ in the square brackets can only increase the bound. Using $`e^D L_u\le e^{-(a-1)g}`$ gives
+```math
+ |\mathcal F'(y)|\le\frac{1.06\thinspace e^{-(a-1)g}}{\pi(Y_{\ast}-.5)}
+ \left[\frac2{\sqrt{1+z^2}}+\frac{a-2+\kappa Qa}{z}\right].
+```
+Set $E(v)=1$ for $v\ge1$ and $E(v)=e^{v-1}/v$ for $0\lt v\lt 1$. On each of the chosen intervals $2z/\sqrt{1+z^2}+\kappa Q\ge1$, so the bracketed expression divided by $a-1$ is nonincreasing in $a$. Maximizing $(a-1)e^{-g(a-1)}$ over real $a\ge3$ gives the first bound
+```math
+ U_C=\frac{1.06 e^{-2g}E(2g)}{\pi(Y_{\ast}-.5)}
+ \left[\frac2{\sqrt{1+z^2}}+\frac{1+3\kappa Q}{z}\right].
+```
+
+#### 4. The beta integral for a large logarithmic sum over the roots
+
+Suppose $`B_{\ast}\gt Qa`$. At $r=3$ take the tangent to $\log(1+r)$ to obtain $`W_-(r)\le1.25r+2.19`$. Applying the estimate for individual terms from the preceding section with $`e=1-2.19/b_0\gt .68`$ and $m\ge3$ gives
+```math
+ n\thinspace r_0^m b_0^{-n-1}\le
+ \frac{.65\thinspace  m\sqrt{m+1}}{\sqrt{2\pi}(b_0-2.19)}
+ \int_0^\infty D_{mn}(r)\thinspace \frac{dr}r ,
+```
+Here $\sqrt{1-.68/(1+.68/4)}\lt .65$. For the series defining $\mathcal F$, the term with index $k$ involves the modulus $`|b+2\pi i k|`$. On $`X\ge x_0,\space y\ge2\pi P`$ this modulus is bounded below by $`P_0\sqrt{x_0^2+(3+2k)^2\pi^2}`$, which is at least $`b_0(1+.46k)`$ since $`x_0\le6`$. Thus summing the derivatives introduces only the extra factor
+```math
+ \sum_{k\ge0}(1+.46k)^{-5}\le1+\frac{1.23^{-4}}{4\cdot.46}\lt 1.24.
+```
+Normalize the weights $`c_{mn}r_0^m b_0^{-n}n`$ to form a probability distribution. Since $`c_{mn}`$ is a product of two coefficients, the mean of $m$ is exactly $`m_0`$. Rewrite the preceding estimate for an individual term as a lower bound for the integral. Applying Jensen's inequality to the convex function $1/(m\sqrt{m+1})$ and using $`H_{\ast}\le1`$ gives
+```math
+ |\mathcal F'(y)|\le \frac{.82}{\sqrt{2\pi}(b_0-2.19)}
+ L_r\thinspace m_0\sqrt{m_0+1} .
+```
+First use $`m_0\le a+B_{\ast}`$. Then, since $`(a+B_{\ast})\sqrt{a+B_{\ast}+1}\thinspace e^{-B_{\ast}}`$ decreases with $`B_{\ast}`$, evaluate it at $`B_{\ast}=Qa`$. Write $`q=Q+\log R_0\gt 0`$ and bound $\sqrt{1+1/((1+Q)a)}$ from above by its value at $a=3$. Maximizing $a^{3/2}e^{-qa}$ over real $a\ge3$ gives the second bound
+```math
+ U_R=\frac{.82\thinspace e^{-3q}E(2q)^{3/2}}{\sqrt{2\pi}(b_0-2.19)}
+ \thinspace 3(1+Q)\sqrt{3(1+Q)+1}.
+```
+
+#### 5. Combining the estimates
+
+Take $`[A,B]`$ to be each interval between successive nodes in the table below. Throughout, use
+```math
+ x_0=\max(.65A-.9,\space .8A-2),\qquad
+ u_{\ast}=1+\frac1{A-1.5},\qquad
+ Q=\min(2/3,(1+A)/10).
+```
+Substitution of $`x_0,u_{\ast}`$ into the positive-bank upper bound of Appendix B gives a value strictly less than $A$, so $`X\gt x_0`$. Evaluating the formulas above on each interval gives $`Y_{\ast}\gt 4.31,\space S_{\ast}\lt .73,\space L(Y_{\ast})\gt 1,\space g\gt .12,\space q\gt .14`$ and $2z/\sqrt{1+z^2}+\kappa Q\gt 1$. The table combines the two bounds for the derivative.
+
+|$`[A,B]`$|$`[3,3.5]`$|$`[3.5,4]`$|$`[4,5]`$|$`[5,6]`$|$`[6,8]`$|$`[8,10]`$|$`[10,12]`$|
+|---|---:|---:|---:|---:|---:|---:|---:|
+|Upper bound for $`h_0\max(U_C,U_R)`$|.255|.160|.155|.092|.086|.028|.010|
+
+For example, on the first interval $`x_0=1.05,\space u_{\ast}=5/3,\space Q=.4`$. The formulas above give $`4.319\lt Y_{\ast}\lt 4.320`$, $.395\lt g\lt .396$ and $.499\lt q\lt .501$. The two derivative bounds multiplied by $`h_0`$ are less than $.252,.236$, respectively. Multiplying the bound in each column by $\log(B/A)$ and summing gives a total less than $.145$.
+
+### 4. The far tail and a pointwise bound on the negative bank
+
+Again normalize so that $M=1$. We prove that
+```math
+ \int_{12}^\infty |\mathcal E(t)|\thinspace \frac{dt}t\lt .006.
+```
+We first record two estimates for repeated use. Write $`m(r)=p+\sum_\nu r/(r+\rho_\nu)`$. If $`\rho_\nu=t`$ for some index, the entire difference vanishes, so we can exclude this case when estimating differences below.
+
+**The negative bank and the derivative.** For every $r\gt 0$, the tangent method of Appendix C and (1) of Section 2 give
+```math
+ h(-r)\le\sqrt{m(r)/(2\pi)}\thinspace H_{\ast}.
+```
+Indeed, the integral of $`D_{mn}(r)`$ is bounded below by $`\sqrt{2\pi/m}\thinspace D_{mn}(r)`$. After normalizing the weights $`c_{mn}D_{mn}(r)`$, the mean of $m$ is $m(r)$. It suffices to apply Jensen's inequality to $1/\sqrt m$.
+
+Take $t\ge12$ and $y\ge2\pi P$, and retain the notation $b,u,Y,\delta$ of Section 3. In (C1) take $`r_0=r=-Z(-|b|)`$. By Section 3 of Appendix B, $r\gt .6t$. The inverse-map representation and the angle bound (4) of Appendix B, applied along the upward vertical ray as in Section 3, give $Y\gt 6$ and $0\lt \delta/Y\le\tan(\pi/t)\le3.25/t$. Since $r\gt 7.2$, we have $`|b|=W_-(r)\lt 1.52r`$.
+
+Using the tangent to $`W_-`$ at $r$, take $`e=rW_-'(r)/|b|\ge r/|b|`$. The recurrence for the beta function in Section 2 gives
+```math
+ nD_{mn}(r)/|b|\le\frac{m\sqrt{m+1}}{\sqrt{2\pi}\thinspace r}
+ \int_0^\infty D_{mn}(s)\frac{ds}{s}.
+```
+Summing the derivatives over the shifts introduces only the extra factor
+```math
+ \sum_{k\ge0}(1+4\pi^2 k^2/|b|^2)^{-5/2}
+ \le1+\frac{|b|}{2\pi}\int_0^\infty(1+x^2)^{-5/2}dx
+ \le1+|b|/9 .
+```
+Thus $`(1+|b|/9)/(\sqrt{2\pi}\thinspace r)\lt 1/8`$. As in Section 3, we may apply Jensen's inequality to $1/(m\sqrt{m+1})$ or first use $`|\Pi(t)|\le\Pi(-t)`$ and then estimate term by term. These give, respectively,
+```math
+ |\mathcal F'(y)|\le \tfrac18 L_r\thinspace m(r)\sqrt{m(r)+1},\qquad
+ |\mathcal F'(y)|\le\tfrac18\sup_{m\in\mathbb Z,\space m\ge3}m\sqrt{m+1}(t/r)^m .
+```
+When $r\ge5t/4$, the second bound is at most $2(t/r)^3$. Indeed, the ratio of successive terms shows that $m\sqrt{m+1}(4/5)^{m-3}$ attains its maximum over the integers $m\ge3$ at 6, and this maximum is less than 16.
+
+**Remaining cases.** Suppose $.6t\lt r\lt 5t/4$. Define $`a,B_{\ast}`$ as in Section 3 and set $Q=.4+\max(0,\log(t/r))\lt 1$. When $`B_{\ast}\gt Qa`$, the first bound is at most
+```math
+ \tfrac18(2a)\sqrt{2a+1}\thinspace e^{-.4a}\lt 1.
+```
+As before, first use monotonicity in $`B_{\ast}`$, then apply $2a+1\le7a/3$ and use the maximum of $a^{3/2}e^{-.4a}$.
+
+When $`B_{\ast}\le Qa`$, set $v=Y/t,\space z=\delta/t$. We have $`v\le |b|/t\le5/4+U(5t/4)/t\lt 1.8`$, where $U(r)=1.553+\log(1+r)$. Hence $z\le(3.25/t)v\lt .5$. By (C1),
+```math
+ \phi\le z\left(\frac1{1.6}+
+ \frac{3.25}{4\cdot6\lbrace 1-(3.25/12)^2\rbrace }\right)\lt .8z .
+```
+Also,
+```math
+ D=\log(1+z)+\tfrac12\log(1+v^2/(1+z)^2)
+ \ge .8z+\tfrac18v^2 .
+```
+For the first term use $\log(1+z)\ge2z/(2+z)$. For the second, take the chord of $\log(1+v^2/2.25)$ as a function of $v^2$ on $`[0,1.8^2]`$. Thus $`L_u\le e^{-av^2/8}`$. Returning to the first estimate obtained by differentiating $\mathcal F$ in Section 3, we may now take
+```math
+ \kappa=\sqrt{(\tfrac12+\delta/(t+r))^2+(Y/(t+r))^2}\lt 1.5,\qquad
+ |u|/Y\le\sqrt{(t/6+3.25/t)^2+1}\lt .22t .
+```
+Using $a e^{-av^2/8}\le8/(\exp(1)v^2)$ gives
+```math
+ |\mathcal F'(y)|\le\frac{1.06}{5.5\pi}(.22t)\cdot2.5\thinspace \frac{8t^2}{36\exp(1)}
+ \lt \frac{t^3}{300}.
+```
+This upper bound also covers the two preceding cases.
+
+**Summation.** For $\ell\le t/4$ use the uniform derivative bound. For $\ell\gt t/4$ we have $\ell\ge4$, and throughout the shift interval
+```math
+ |b|\ge(2\ell+1)\pi P\gt 5\ell+U(5\ell)
+```
+since $P\gt .999$ and we can check the inequality at 4 and then compare derivatives. Thus $r\gt 5\ell\gt 5t/4$, so we can use $2(t/(5\ell))^3$. Since $`\sum_{\ell\gt t/4}\ell^{-3}\le1/(2(t/4-1)^2)\le18/t^2`$ and the separation in each pair is at most $2\pi e^{-X}$, we obtain
+```math
+ |\mathcal E(t)|\le2\pi e^{-X}(t^4/1200+.288t).
+```
+Using $e^{-X}\le e^{U(t)-t}\le5.2t e^{-t}$, we bound the integral by
+```math
+ 10.4\pi e^{-12}\left(29688/1200+.288\cdot13\right)\lt .006 .
+```
+This proves all the error bounds in Section 5 of Part II. $\square$
+
+## Checking the estimates by hand
+
+Treat terminating decimals as rational numbers. Use the original formulas for each interval. Approximations help locate the relevant values and should never be used as exact inputs. None of the tables enumerates minors by order, position or number of rows. The following procedures suffice for the scalar comparisons in the appendices.
+
+* For logarithms, first remove an integer power of 2 and put $u=(x-1)/(x+1)$. For $1\le x\le2$, the first $m$ terms for $\log x$ sum to $`2\sum_{k=0}^{m-1}u^{2k+1}/(2k+1)`$. The remainder is nonnegative, vanishes at $x=1$, and is positive for $x\gt 1$. It is at most $2u^{2m+1}/((2m+1)(1-u^2))$. Use the same formula for $\log 2$.
+* For exponentials, halve the argument repeatedly until its absolute value is at most $1/2$. Bound the Taylor remainder by twice the absolute value of the first omitted term and recover the result by repeated squaring. For sine and cosine, use the alternating series once the terms decrease in absolute value. For the arctangent, use the half-angle identity to reduce the absolute value of the argument to at most $1/3$. Compare square roots by squaring. For $\pi$ use $16\arctan(1/5)-4\arctan(1/239)$.
+* Appendix C checks three endpoint values only for $n=4$. In Appendix D, Section 1 reduces to four integrals of rational functions, Section 2 uses four intervals, Section 3 uses seven intervals and Section 4 uses a single tail estimate. Analytic inequalities cover the interior of every interval without sampling.
+
+**More generous bounds for hand calculations.** To check just the conclusion, replace the three endpoint bounds in Appendix C by $.024,.024,.063$. The seam bound remains below $`.13H_{\ast}`$. The four bounds in Appendix D, Section 1 can be relaxed to $.036,.012,.037,.065$, giving a sum strictly below $`.15H_{\ast}`$. For the seven bounds in Section 3 one can use
+```math
+ .26,\quad .16,\quad .16,\quad .10,\quad .09,\quad .03,\quad .01 .
+```
+After multiplying each bound by its corresponding $\log(B/A)$ and summing, the result is still below $.15$. Retaining the bounds in Sections 2 and 4 gives a total for the five terms of less than
+```math
+ (.13+.15+.06+.15+.006)M=.496M\lt \tfrac12 M.
+```
+Accordingly, replace $.972$ at the end of Part II, Section 5 by $.992$, and $.028$ in (11) of Section 6 by $.008$. The rest of the argument is unchanged.
+
+**Review status.** This is a proposed derivation, from the infinite kernel of row relations to the original matrix and the strict positivity criterion. The two endpoints and the seam in the piecewise Cauchy formula, the logarithmic potential average in Appendix B, the mixed-root estimate in Appendix D, Section 3, and the limiting argument in Part I especially merit independent scrutiny. An error in any one of these steps could invalidate the conclusion.
